@@ -41,15 +41,16 @@
 ' m=1: M)ain menu chosen
 ' q=1: ?) List chosen
 ' an: value of option chosen
-' er=1: an is not within the range of l-h
-' er=0: it is within the range
+' oe=1: an is not within the range of l-h (10/22/2026: was er, BASIC 7.0's
+' error number, and "er=" is a ?syntax error on the 128)
+' oe=0: it is within the range
 	&"[{pound}!l-{pound}!h":if q then:&"{comma} {question}) List"
 	if m then:&"{comma} M)ain Menu"
 ' q: quick way of checking for menu/help...
 	&"] ":p$="Option"+"":&,1:an=int(val(an$)):if q then q=-(an$="{question}")
 ' ...or main menu input: 'if [q|m] then <whatever>'
 	if m then m=-(an$="M")
-	er=-(an<l or an>h):if q+m=. then if er then gosub {:sub.out_of_range}
+	oe=-(an<l or an>h):if q+m=. then if oe then gosub {:sub.out_of_range}
 	&"{f6}":return
 
 {nice:5}
@@ -674,9 +675,9 @@
 
 {nice:10}
 {:sub.which_record}
-' if er=1, a is out of bounds
+' if oe=1, a is out of bounds
 	rem for &,57 (relread)
-	&"[1-{pound}!t]{f6}":p$="Which Record"+"":&,1:a=int(val(an$)):er=-(a<1 or a>t)
+	&"[1-{pound}!t]{f6}":p$="Which Record"+"":&,1:a=int(val(an$)):oe=-(a<1 or a>t)
 	return
 
 {:6100} ' &,58: setalarm
