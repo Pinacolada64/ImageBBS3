@@ -438,8 +438,9 @@
 {:15_6_prompt}
 	l=1:h=4:m=1:q=1:gosub {:sub.input_range}
 	v$="an$={quotation}Hello world{quotation}:&,15,6,":on an gosub {:sub.15_6_scan_string_chr}, {:sub.15_6_scan_string_asc}, {:sub.todo}, {:sub.todo}
-' q="?" entered, m="M"main menu:
-	on -(m=1) -2* (q=1) goto {:15_6}, {:15_6_quit}:goto {:15_6_prompt}
+' q="?" entered: list this menu again; m="M": back to the main menu
+' 10/21/2026: the two were the other way round (M listed, ? quit)
+	on -(q=1) -2* (m=1) goto {:15_6}, {:15_6_quit}:goto {:15_6_prompt}
 {:sub.15_6_scan_string_chr}
 ' an$="Hello world":&,15,6,32
 	&"{pound}$v32{f6}":an$="Hello world":&,15,6,32:gosub {:sub.15_6_results}:return
