@@ -163,6 +163,7 @@ Keep the `s.welcome` screens on the System disk, or add `gosub 5` to the end of 
 | `e.anagram` | REL | the anagram game's words | `i/SM.make anagra`
 | `e.errlog` | SEQ | the errors the BBS has trapped | `im`
 | `e.zz log` | SEQ | who turned local maintenance on, and when | `sub.local`
+| `e.phone` | PRG | Image Term's phone book: a struct of 20 entries, `s%(24,100)`, 50 bytes each. The name is 16 bytes from `s%(1,_n_)`, the number 14 bytes from `s%(17,_n_)`; `s%(24,_n_)` is the entry's graphics mode (1 PETASCII, 2 ASCII, 3 ANSI) plus 16 times its BPS rate (1 300, 2 1200, 3 2400, 4 4800, 5 9600, 6 19200, 7 38400), set when the entry is dialed. 0 means not set. | `i.t`
 |===
 
 === Users, Libraries and Mail [[data-files-other]]

@@ -39,6 +39,7 @@ basic/i_EM.extra.prg	i/EM.extra
 basic/i.FM.prg	i.FM
 basic/i_lo-fmail.prg	i/lo-fmail
 basic/i.ED.prg	i.ED
+basic/i.t.prg	i.t
 basic/i.VF.prg	i.VF
 basic/i_NM.mail.prg	i/NM.mail
 basic/i_NM.update.prg	i/NM.update
