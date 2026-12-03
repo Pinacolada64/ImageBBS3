@@ -253,6 +253,18 @@ only items not already here are listed from it. Locations are
 - [ ] Clear a whole screen line with `&,69` (`core/i_su.config.lbl:10`,
   `im 128.bas:448`, `:537`).
 - [ ] Input with `w$` instead of shuffling `a$` (`core/im.lbl:74`).
+- [ ] 3.1 ML: keep `ak$` (the separator line, `{pound}vj`) `ll%` wide
+  itself, as Image 128's `akfix` does (its `asm/trace.asm`; see its
+  `BASIC_VARIABLES.adoc`, "`ak$`: the separator line, kept `ll%` wide").
+  Between statements it compares `len(ak$)` with `ll%` and, when `ll%` is
+  3-80 and they differ, builds a new `ak$` (a space, `ll%`-2 `{$c0}`s,
+  `{f6}`). Then the modules' own loops can go: `core/i.lo.lbl:122` (3594),
+  `core/i_lo.on.lbl:37` (4102) and `core/sub.param1.lbl:32` (60040, after
+  `ll%=x`); the fixed 38-wide ones (`core/im.lbl:607`,
+  `core/i_lo.idle.lbl:47` 4106) only if nothing reads `ak$` before `ll%` is
+  set. Until then, 4102 and the others are still needed: 3.0's ML only
+  reserves `ak$` (variable 14, `source/varbl.s`), so without them an
+  80-column caller gets a 40-column `{pound}vj` (user, 12/02/2026).
 
 ### Dead or duplicate code
 
