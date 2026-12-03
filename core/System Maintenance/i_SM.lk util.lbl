@@ -25,10 +25,10 @@
 4030 next:an$=an$+b$:&"{f6}"
 4032 close1:open1,dv%,0,"$"+dr$+an$:get#1,a$,a$:&,8,1,1:lp=1:&a$+"{f6}":kk=0
 4034 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto4050
-4036 b%=val(a$):f$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:ifmo=1thenifg$<>"s"then4034
+4036 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:ifmo=1thenifg$<>"s"then4034
 4038 ifmo=2thenifg$<>"p"then4034
-4040 fori=2to17:ifmid$(f$,i,1)=qt$thenf$=left$(f$,i-1)
-4042 next:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
+4040 &,15,6,34:f$=a$
+4042 &" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
 4044 x=-(a$="Y")-2*(a$="S")-3*(a$="A"):&mid$("No   Yes  StartAbort",x*5+1,5)
 4046 &"{f6}":onx+1goto4052,4048,4050,4050
 4048 kk=kk+1:tt$(kk)=f$:goto4052

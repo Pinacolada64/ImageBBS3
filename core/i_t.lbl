@@ -473,10 +473,8 @@
 	&"{f6:2} [Y]es [N]o [E]very [S]tart [A]bort{f6}{pound}vj{f6}":get#1,a$,a$:&,8,1,1:lp=1:&"{pound}$a{f6}"
 {:3514}
 	&,8,1,1:s=st:if mid$(a$,7,1)="b"then b$=a$:&"{f6}{pound}$b{f6}":goto {:3528}
-	b%=val(a$):f$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$
-' todo: use &,15,6,34
-	for i=2 to 17:if mid$(f$,i,1)=qt$then f$=left$(f$,i-1)
-	next:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5}":on bl goto {:3526}:&"{pound}{back arrow}32?: {pound}g1":a$=an$
+	b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:&,15,6,34:f$=a$
+	&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5}":on bl goto {:3526}:&"{pound}{back arrow}32?: {pound}g1":a$=an$
 	x=-(a$="Y")-2*(a$="S")-3*(a$="A")-4*(a$="E"):&mid$("No   Yes  StartAbortEvery",x*5+1,5)
 	bl=-(a$="E"):on x+1 goto {:3530},{:3526},{:3528},{:3528},{:3526}
 {:3526}

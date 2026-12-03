@@ -40,9 +40,8 @@
 	open1,f,0,"$"+f$+t$:get#1,a$,a$:&,8,1,1:lp=1:&:&"{f6}"
 {:3050}
 	&,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto{:3090}
-	a=val(a$):c$=mid$(a$,8):a$=mid$(a$,26,1)
-	fori=2to17:ifmid$(c$,i,1)=qt$thenc$=left$(c$,i-1)
-	next:tt$=c$+","+a$:b$=a$:ifsthen{:3090}
+	a=val(a$):an$=mid$(a$,8):b$=mid$(a$,26,1):&,15,6,34:c$=a$:a$=b$
+	tt$=c$+","+a$:ifsthen{:3090}
 	ifs8thenc8=c8+1:ifc8<>8thena%=a:&"{pound}#4{pound}# {pound}%a {f5}{pound}$c{f5},{pound}$b{pound}{back arrow}25Skip":goto{:3050}
 	if s1 thenc1=c1+1:ifc1<>143thena%=a:&"{pound}#4{pound}# {pound}%a {f5}{pound}$c{f5},{pound}$b{pound}{back arrow}25Skip":goto{:3050}
 	s1=.:c1=.:c8=.:s8=.:a%=a:&"{pound}#4{pound}# {pound}%a {f5}{pound}$c{f5},{pound}$b{pound}{back arrow}25"
