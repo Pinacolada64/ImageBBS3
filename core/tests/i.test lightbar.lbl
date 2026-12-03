@@ -31,13 +31,13 @@
 
 {:dir}
 ' as i.CP reads a directory: &,8,1,1 reads a line into a$. Skip the header
-' (the disk name); the name is between the last two quotes; "blocks free"
-' has none
+' (the disk name). The name's opening quote is in column 7 ("blocks free"
+' has a b there); &,15,6,34 splits the rest at the closing quote, leaving
+' the name in a$
 	dr=1:gosub 3:n=.:open 1,dv%,0,"$"+dr$+"*":get#1,a$,a$:&,8,1,1
 {:dir_next}
-	&,8,1,1:s=st:p=.:q=.:for i=1 to len(a$):if mid$(a$,i,1)=qt$ then q=p:p=i
-	next:if q then n=n+1:tt$(n)=mid$(a$,q+1,p-q-1)
-	if s=. and q>. and n<254 then {:dir_next}
+	&,8,1,1:s=st:q=mid$(a$,7,1)=qt$:if q then n=n+1:an$=mid$(a$,8):&,15,6,34:tt$(n)=a$
+	if s=. and q and n<254 then {:dir_next}
 	close 1:b$="Files on the system disk"+"":if n then {:choose}
 	&"{f6}No files{f6:2}Press a key{colon} {pound}g1":goto {:menu}
 	rem "i.test lightbar 2026-11-25 rs"
