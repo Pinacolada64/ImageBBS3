@@ -258,6 +258,21 @@ only items not already here are listed from it. Locations are
   11/25/2026 (user): left for a 3.1 ML improvement: make `ctab` pad up to
   the caller's last column, as Image 128's `mtab` does; then the banners
   can use `{pound}{back arrow}` from `ll%` as Image 128's do.
+  - [ ] Now, in BASIC (works with 3.0's ML): build each bar from spaces,
+    `left$("{space:78}",n)` before and after the text, `n` from `ll%` and
+    the text's length, in place of `q$` inside the bar and the closing
+    `{pound}{back arrow}39` (`core/i_lo.on.lbl` 4106-4108, 4140; and 4156
+    if "Welcome New User" becomes a bar as on Image 128).
+  - [ ] 3.1 ML: `ctab` (`source/mcicm.s` 578-594) to pad up to the
+    caller's last column. Now `cmp #40 : bcs ctab0` returns at once for any
+    column of 40 or more, so `{pound}{back arrow}79` does nothing for an
+    80-column caller. Then the banners can end with a tab from `ll%`, as the
+    user suggested (12/02/2026):
+    `{pound}{back arrow}"+right$("0"+mid$(str$(ll%-1),2),2)`. `ll%-1`, not
+    `ll%`: the last column is `ll%-1` (39 for 40 columns; a tab to 40 would
+    be ignored, and would lose today's `{pound}{back arrow}39` pad). Check
+    `scnpos` (211, the KERNAL's `$d3`), which `ctab` compares with, past
+    column 39 too: it counts the local screen's logical line.
 
 ### Shared routines (less copy-and-paste)
 
