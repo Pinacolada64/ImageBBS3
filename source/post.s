@@ -65,14 +65,14 @@ ptr2_lsb:
 		.byte 0
 ptr2_msb:
 		.byte 0
-copy0:
-		.byte $ff
-		.word $ffff
-copy1:
-		.byte $ff
-		.byte $ff
-fake:
-		.word copy2
+// 12/03/2026: copy0, copy1, copy2 and fake were the bytes of the serial number
+// checks in postload, postsave and postread: each added a copy byte to the low
+// byte of another check's address, and the sum had to equal the BBS serial number
+// at 765-767 (bsnpre, bsnval; Image 1.2's scheme, see Ray's info.serial). On a
+// mismatch each branched into the end of another routine (postsave-3: its jmp
+// indxcnt; postsv7-1: an rts; getnext-1), so the save, read or load quietly went
+// wrong. boot leaves 765-767 0, so the checks failed. The release's ++ post
+// (2023-12-31) has none of them, so they're gone here too.
 
 // FIND      &,16
 // Uses a binary search to find the string AN$ in the REL file.
@@ -350,10 +350,6 @@ sendloop:
 		dex
 		bne sendloop
 		jmp clrchn
-
-copy2:
-		.byte $ff
-		.word $ffff
 
 // ptr = memory(last + x * 2)
 
@@ -711,11 +707,8 @@ skip2:
 		.byte 0
 
 postload:
-		lda copy1
-		clc
-		adc postsave+1
-		eor 766
-		bne getnext-1
+// 12/03/2026: no serial number check (see copy0, removed). It checked
+// 765-767 (bsnpre, bsnval), which boot leaves 0
 		jsr makefile
 
 		ldx #var_b_integer
@@ -775,11 +768,8 @@ postld3:
 // save pointers
 
 postsave:
-		lda copy0
-		clc
-		adc postread+1
-		eor 765
-		bne postsave-3
+// 12/03/2026: no serial number check (see copy0, removed). It checked
+// 765-767 (bsnpre, bsnval), which boot leaves 0
 
 		ldx #var_a_integer
 		jsr usevar
@@ -986,11 +976,8 @@ postsv7:
 		jmp postsv0
 
 postread:
-		lda copy2
-		clc
-		adc postload+1
-		eor 767
-		bne postsv7-1
+// 12/03/2026: no serial number check (see copy0, removed). It checked
+// 765-767 (bsnpre, bsnval), which boot leaves 0
 		jsr zero
 		ldx #var_rc_float
 		jsr putvar
