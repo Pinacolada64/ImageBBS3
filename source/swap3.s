@@ -1,6 +1,10 @@
 .pseudopc protostart {
 .namespace swap3 {
 
+// BBS serial number (set by boot.prg)
+.label bsnpre = $02fd // prefix letter
+.label bsnval = $02fe // number, lo/hi
+
 hc000:
 		jmp read0
 hc003:
@@ -150,8 +154,29 @@ loop:
 		dey
 		bpl loop
 
-		lda #copymsg_end-copymsg
-		sta varbuf
+// add the BBS serial number: the prefix letter, then four digits
+
+		lda bsnval
+		ldx bsnval+1
+		jsr decimal
+		ldy #copymsg_end - copymsg
+		lda bsnpre
+		sta buffer,y
+		ldx #1
+		ldy #0
+serial:
+		iny
+		lda decchr,x
+		sta buffer,y
+		inx
+		cpx #5
+		bne serial
+		iny
+		lda #function_key_6
+		sta buffer,y
+		iny
+
+		sty varbuf
 		lda #<buffer
 		sta varbuf+1
 		lda #>buffer
@@ -165,8 +190,9 @@ loop:
 
 copymsg:
 		.byte function_key_6, british_pound, 95
-		.text "07IMAGE BBS 64 V" + version_number
-		.byte function_key_6
+		.text "07IMAGE BBS 64 V" + version_number + " (C) 2026"
+		.byte function_key_6, british_pound, 95
+		.text "13SERIAL # "
 copymsg_end:
 
 mult3:

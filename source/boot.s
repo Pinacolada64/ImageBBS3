@@ -4,6 +4,16 @@
 
 // the boot program!
 
+// BBS serial number, shown under the copyright message at logon as
+// "S# A0001": the prefix letter (PETSCII), then 0-9999 as four digits.
+// boot.prg stores them at bsnpre/bsnval.
+.const serial_prefix = $c1 // "A"
+.const serial_number = 1
+
+// BBS serial number (set by boot.prg)
+.label bsnpre = $02fd // prefix letter
+.label bsnval = $02fe // number, lo/hi
+
 // put back correct basic main loop address
 
 boot:
@@ -22,6 +32,7 @@ boot:
 
 // kernal messages off
 
+		lda #$00
 		jsr $ff90
 
 // load the ml
@@ -49,7 +60,14 @@ file:
 		.text "image " + version_number
 fileend:
 
-		.fill $0300 - *, 0 
+		.fill $02fd - *, 0  // leave three bytes for serial #
+
+// BBS serial number
+// .label bsnpre = $02fd // prefix letter
+// .label bsnval = $02fe // number, lo/hi
+
+		.byte serial_prefix	// serial number prefix letter
+		.word serial_number	// serial number, lo/hi bytes
 
 // the boot vector
 
