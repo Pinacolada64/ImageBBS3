@@ -46,7 +46,11 @@
 '4106 im=.:gosub 446:if ac%=16 then mm=5:gosub 3000
 4106 ak$=" {$c0:38}"+"{f6}":pf=.:poke 951,40
 4108 gosub 33:x=17:gosub 1:&,2,2:d3$=a$:x=19:gosub 1:&,2,2:close 2
-4110 an$=a$:&,15:d2$=an$+"M":&,52,44,1:uf$="00100"+tz$:im=6:gosub 447
+' 12/03/2026: the Off time (record 19) is changed to text after sub.info (im=6)
+' puts the time zone back to the BBS's: &,15 shows a time in the user's zone, and
+' until then that was still the last caller's, so the Off time was an hour out
+' after a caller in the next zone
+4110 d2$=a$:&,52,44,1:uf$="00100"+tz$:im=6:gosub 447:an$=d2$:&,15:d2$=an$+"M"
 4112 im=.:gosub 446:if ac%=16 then mm=5:gosub 3000
 4114 lc=.:em=.:zz=.:gs=.:cf=.:cr=.:lf=1:nl=.:ul=.:le=.:pm=1:c9=.
 4116 &,52,2,3:a=a%:&,52,4,3:a=a+a%:&,52,6,3:a=a+a%:if a=.then:&,52,2,4
