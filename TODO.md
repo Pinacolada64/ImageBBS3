@@ -141,6 +141,13 @@ IM/lightbar:
 - [ ] "NN" (typo of "N", "next page") quits unceremoniously.
 - [ ] If lightbar defaults have *changed*, apply checkmarks to lightbar after saving them.
 Applying Left "Alt" and not seeing the last 10 callers color change after quitting is frustrating.
+- [ ] A label editor in `i/IM.lightbar` (IM → H Lightbar/Alarms has only
+  A LightBar Defs, B Alarms and C NetMail Alarms): edit the 64 three-letter
+  labels in `e.lightbar` (192 bytes of screen codes, loaded by `&,7,dv%,8`
+  into the lightbar table). Labels to change first:
+  - "Trb" → "Dbg" (it turns the border color change on errors on and off)
+  - "Dsr" → "DSR"
+  - "Scp" → "MHz" (SuperCPU present/enabled, and enable/disable)
 
 - [ ] Right "Trb": checked: enable border color changes on errors. unchecked: don't.
 - [ ] i.lo.im loads a *copy* of IM, when it could (probably) load i.IM instead. Waste of disk space.
