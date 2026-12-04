@@ -41,15 +41,16 @@
 ' m=1: M)ain menu chosen
 ' q=1: ?) List chosen
 ' an: value of option chosen
-' er=1: an is not within the range of l-h
-' er=0: it is within the range
+' oe=1: an is not within the range of l-h (10/22/2026: was er, BASIC 7.0's
+' error number, and "er=" is a ?syntax error on the 128)
+' oe=0: it is within the range
 	&"[{pound}!l-{pound}!h":if q then:&"{comma} {question}) List"
 	if m then:&"{comma} M)ain Menu"
 ' q: quick way of checking for menu/help...
 	&"] ":p$="Option"+"":&,1:an=int(val(an$)):if q then q=-(an$="{question}")
 ' ...or main menu input: 'if [q|m] then <whatever>'
 	if m then m=-(an$="M")
-	er=-(an<l or an>h):if q+m=. then if er then gosub {:sub.out_of_range}
+	oe=-(an<l or an>h):if q+m=. then if oe then gosub {:sub.out_of_range}
 	&"{f6}":return
 
 {nice:5}
@@ -437,15 +438,31 @@
 	&"4) Input scan string/split char{f6:2}"
 {:15_6_prompt}
 	l=1:h=4:m=1:q=1:gosub {:sub.input_range}
-	v$="an$={quotation}Hello world{quotation}:&,15,6,":on an gosub {:sub.15_6_scan_string_chr}, {:sub.15_6_scan_string_asc}, {:sub.todo}, {:sub.todo}
-' q="?" entered, m="M"main menu:
-	on -(m=1) -2* (q=1) goto {:15_6}, {:15_6_quit}:goto {:15_6_prompt}
+	v$="an$={quotation}Hello world{quotation}:&,15,6,":on an gosub {:sub.15_6_scan_string_chr}, {:sub.15_6_scan_string_asc}, {:sub.15_6_instring}, {:sub.15_6_input}
+' q="?" entered: list this menu again; m="M": back to the main menu
+' 10/21/2026: the two were the other way round (M listed, ? quit)
+	on -(q=1) -2* (m=1) goto {:15_6}, {:15_6_quit}:goto {:15_6_prompt}
 {:sub.15_6_scan_string_chr}
 ' an$="Hello world":&,15,6,32
 	&"{pound}$v32{f6}":an$="Hello world":&,15,6,32:gosub {:sub.15_6_results}:return
 {:sub.15_6_scan_string_asc}
 ' an$="Hello world":&,15,6,asc(" ")
 	&"{pound}$vasc({quotation} {quotation}){f6}":an$="Hello world":&,15,6,asc(" "):gosub {:sub.15_6_results}:return
+' 10/21/2026: 3) instring(s$,c$): where character c$ is in s$, 0 if it isn't:
+' &,15,6 leaves the part before it in a$, so it's at len(a$)+1; if it isn't
+' there, a$ is all of s$ and an$ is empty (shown for "x")
+{:sub.15_6_instring}
+	s$="Hello world":c$="w":gosub {:sub.15_6_instr}:c$="x":gosub {:sub.15_6_instr}
+	&"Not found{colon} a${equal}{quotation}{pound}$a{quotation}{comma} an${equal}{quotation}{pound}v7{quotation}{f6:2}":return
+{:sub.15_6_instr}
+	an$=s$:&,15,6,asc(c$):p=len(a$)+1:if p>len(s$) then p=.
+	&"instring({quotation}{pound}$s{quotation}{comma} {quotation}{pound}$c{quotation}) {equal} {pound}!p{f6}":return
+' 10/21/2026: 4) a string and a character to split it at, both typed in (upper
+' and lower case: pl=.); +"" copies them out of the input buffer
+{:sub.15_6_input}
+	l=peek(53252):pl=.:poke 53252,30:p$="String":&,1:s$=an$+"":poke 53252,1:p$="Split at":&,1:c$=an$+"":poke 53252,l
+	if s$="" or c$="" then return
+	&"an${equal}{quotation}{pound}$s{quotation}{colon}&{comma}15{comma}6{comma}asc({quotation}{pound}$c{quotation}){f6}":an$=s$:&,15,6,asc(c$):gosub {:sub.15_6_results}:return
 {:sub.15_6_results}
 ' returns a$="Hello", an$="world":
 	&"a${equal}{quotation}{pound}$a{quotation}{comma} an${equal}{quotation}{pound}v7{quotation}{f6:2}":return
@@ -658,9 +675,9 @@
 
 {nice:10}
 {:sub.which_record}
-' if er=1, a is out of bounds
+' if oe=1, a is out of bounds
 	rem for &,57 (relread)
-	&"[1-{pound}!t]{f6}":p$="Which Record"+"":&,1:a=int(val(an$)):er=-(a<1 or a>t)
+	&"[1-{pound}!t]{f6}":p$="Which Record"+"":&,1:a=int(val(an$)):oe=-(a<1 or a>t)
 	return
 
 {:6100} ' &,58: setalarm
