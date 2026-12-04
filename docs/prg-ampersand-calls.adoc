@@ -1244,12 +1244,10 @@ You can specify the character to scan for in one of two ways:
 * _x_, the PETSCII value of the character
 * use the `asc("_x_")` function, which returns the ASCII (or PETSCII) value of character _x_
 
-If the specified character is found in `an$`, split it into two strings:
+If the specified character is found in `an$`, split it into two strings (the character itself is dropped):
 
-* `a$` gets the part of `an$` before the specified character
-* `an$` keeps the part after it, to the end of the string
-
-The character itself is in neither.
+* `a$` holds the part of `an$` before the character
+* `an$` holds the rest, from after the character to the end of the string
 
 .Details: Split on Space, Two Ways
 ****
@@ -1280,11 +1278,8 @@ This splits `"Hello world"` at the `" "` (space), resulting in `a$="Hello"` and 
 ****
 
 ====
-TIP: If the specified character is not found in `an$`, `a$` gets all of it, and `an$` is left empty (`an$=""`).
+TIP: If the specified character is not found in `an$`, `a$` gets all of `an$`, and `an$` becomes `""`, a null string.
 ====
-
-NOTE: `a$` points into an ML buffer (`buf2`), not at a copy of its own: the next `&,15,6` call, or anything else that uses that buffer, changes it.
-Copy it with `+""` to keep it, _e.g._ `b$=a$+""`.
 
 // ====
 [source,imagebasic]
@@ -1309,11 +1304,11 @@ In our example, it would be `a$="SB4,3"`, and `an$="R1\^>^RN"`.
 [start=2]
 . `uu$=an$`: next, assign `an$` (the remainder of the stacked commands in the sequence) to `uu$` (used for command stacking elsewhere)
 
-. `an$=a$`: lastly, the first command, before the `^`, is in `a$`: assign it to `an$`, where it's run as the command just entered.
+. `an$=a$`: lastly, the first command, now in `a$`, is assigned back to `an$`, which is the command to run next.
 
-In our example, it would be `an$="SB4,3"`.
+In our example, it would be `an$="SB4,3"`, with `uu$="R1\^>^RN"` kept for the commands after it.
 
-The rest, in `uu$`, is split the same way for the next command, until the entire string is parsed.
+This process repeats until the entire string is parsed.
 
 .im
  352 &,15,6,133:d2%=val(an$):d1%=a:dr=.:dv%(.)=d1%:dr%(.)=d2%

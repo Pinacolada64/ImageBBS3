@@ -7,6 +7,8 @@
   - [ ] the i.IM/RTC module
 
 - fix directory sorting in i/MM.ud-sort (if the directory uses structs)
+- `tools/detok.sh`: a module that jumps into its loader's lines (an `i/` sub-module into `i.SB`'s 3000s, as `i/MM.sb-post` does) can't be imported: `3_0-preface.lbl` names only `im`'s lines, so C64List writes the others back as `[3010]` and the rebuild check fails. Write those as `{$33}nnn` (the first digit as a raw byte, which C64List leaves alone), as `core/i_MM.sb-post.lbl` was imported by hand (11/10/2026) and as Image-128's modules do
+
 
 - move copies of file reader/directory functions in i.SF, i.CP.v3.1, who knows where else, into `sub.sysdos`
 
@@ -163,9 +165,17 @@ Applying Left "Alt" and not seeing the last 10 callers color change after quitti
   (`im=8`). The idle screen's 1) Set Time (`i/lo.misc`) uses the saved method
   (10/13/2026).
 - [ ] **Writing hardware clocks:** `sub.clocks` `im=9` writes the BBS time to
-  a CMD device (`T-WD`) or a DS12C887; try the CMD one on real hardware.
-  The Lt. Kernal and Ultimate can't be written yet (their commands are
-  unknown here); the TeensyROM sets itself from the network.
+  a CMD device (`T-WD`), a DS12C887 or an Ultimate (`SET_TIME` `$27`, also
+  `im=16` on its own) (11/17/2026); try the CMD and Ultimate ones on real
+  hardware (VICE has neither). The Lt. Kernal can't be written yet (its
+  command is unknown here). The TeensyROM can't be written from the BBS
+  (11/17/2026, from its firmware source): its TR BASIC I/O handler, the one
+  active while the BBS runs, only reads the RTC (`TISet`, `$0c`). Its RTC
+  (kept in UTC; the TR's time zone setting, half hours and no DST, applied on
+  reading) is set by NTP ("Sync RTC" in the TR menu), by hand on the TR
+  menu's Time/RTC settings page, or from a PC with the remote command
+  `SetRTCToken` (`$6474`, after FW 0.9), which the TR refuses unless its
+  menu is running. A write method needs a set-time command in TR BASIC.
 - [ ] Remove the old CMD/Lt. Kernal clock code in `i/su.config` (`im`'s is gone).
 - [ ] `IM` N) Base Editors (`i.SM`, Larry's fixed copy from `fixes 231231.d81`):
   remove H) Set Time Dv # and I) Set CMD Clock (`i/SM.cmdclock`); K) Set
@@ -192,6 +202,19 @@ only items not already here are listed from it. Locations are
 
 ### Bugs
 
+- [ ] The release's Disk 2 (`master d2 2023-12-31.d81`, Larry's copy, the
+  one released) marks `s.main 80`'s six blocks (27/20-27/25) free in its BAM,
+  though the file uses them. On a disk copied from it, the next file to grow
+  takes them: here `u.config` took 27/20 and 27/23, so `s.main 80` (the
+  release notes) and the user file shared two blocks, on the run disk
+  (`ImageBBS3-run/data.d81`, repaired 11/02/2026: the entry removed without
+  freeing them, Larry's `s.main 80` written anew; backup
+  `data.d81.before-smain80`) and on `Ryan Sherwood/master d2 2023-12-31.d81`
+  (once used as a live disk: its `s.main 80` holds a `u.config` record,
+  personal details included, so don't pass it on as the release). For 3.1:
+  a Disk 2 with a correct BAM (a validate of a fresh copy, then
+  `diskcheck.py`), and a note for sysops running 3.0 to check theirs with
+  Image-128's `tools/diskcheck.py`.
 - [ ] `i.t`: file transfers broken ("loads screen mask, but does not transmit
   anything"); hanging up doesn't fix it (`core/i_t.lbl:12`, `:519`).
 - [ ] `im`: on an error, a `goto` lands in the middle of a `for...next` loop
@@ -263,6 +286,38 @@ only items not already here are listed from it. Locations are
 - [ ] ML: swap each module in separately (`source/intro.s:24`, also in
   Image-128).
 - [ ] `&,14,2` instead of a `for...next` loop (`core/im.lbl:826`).
+- [ ] Read the lightbar help text (`s.lightdefs` into `b$()`) in
+  `i/IM.lightbar`'s lightbar editor, not in `i.IM` (`core/i.IM.lbl` 3086-3090),
+  which reads all 128 lines for every Lightbar/Alarms (H) choice, Alarms
+  included. Done in Image-128 11/02/2026: `i/IM.lightbar` 4090-4094 ("Reading
+  Lightbar Help Text...", once while `b$()` is empty), called from 4100; 3100
+  already checks `tr%`. A "Changed in 3.1" sidebar for the docs.
+- [ ] Lightbar Labels: an editor for the lightbar's 64 labels (`e.lightbar`,
+  192 screen codes, `&,7,dv%,8` into the label table), as Image-128 has
+  (11/02/2026, ff5b4c9): `i.IM` H gets D Lightbar Labels (Main Menu to E,
+  "LightBar Defs" to "Lightbar Defs"), `i/IM.lightbar` 4400-4458. Then a
+  "New in 3.1" sidebar in `docs/im-configuration.adoc` (Lightbar/Alarms) and
+  `docs/lightbar.adoc`; Image-128's SYSOP_COMMANDS.md has the text. Replaces
+  the `todo-lightbar-labels` branch's item (9c705ca: Trb to Dbg, Dsr to DSR,
+  Scp to MHz, the labels to change first).
+- [ ] The alarm editor (`i/IM.lightbar`, IM H B), as Image-128 fixed it
+  11/02/2026 (90dbbe7, 8f74146): `-` enters `--:--` (4252); option 2 goes to
+  the Off Time prompt (4244: 4248, not 4250); `--:--` padded to a time's
+  width (4004); checkmarks shown with their lightbar labels, e.g. `At1-R`,
+  read from `bartbl` (4460-4462, ef095df), in the alarm screen and the list.
+  Then drop the NOTE in `docs/lightbar.adoc`'s "Changing an Alarm".
+- [ ] Alarms by weekday: a mask in each alarm's spare byte (the checkmark's
+  high byte, which `source/irqhn.s`'s alarm loop never reads): bit 0 Sunday
+  ... bit 6 Saturday, 0 = every day (as every `e.alarms` has it now); the
+  alarm editor gets option 5, Days. As Image-128 does it (its TODO).
+- [ ] Alarms by date (day of the month, month): the alarm table runs into
+  the date buffer (`$16E0`), so a second table and file; after the weekdays.
+- [ ] Alarm resync: an alarm acts only at its exact minute, so one is missed
+  when the BBS is off then or the clock jumps over it (a hand-set clock, a
+  re-read from a clock chip, DST). After a gap (at boot, and when the clock
+  is set), set each active alarm's checkmark if now is inside its window
+  (on to off, across midnight too) and clear it otherwise; alarms with no
+  off time (`--:--`) keep acting only at their minute. As Image-128's TODO.
 - [ ] Small ML clean-ups: `source/modem.s:124`, `source/irqhn.s:607`,
   `source/struct.s:112`, `source/ecs.s:460`.
 
