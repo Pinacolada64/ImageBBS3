@@ -59,6 +59,9 @@ Setting it by hand can also set a CMD, DS12C887 or Ultimate clock, so it's right
 ==== Image Term
 
 * Each phone book entry has its own graphics mode (PETASCII, ASCII or ANSI) and BPS rate (300-38400), which kbd:[E]dit asks for after the number. Dialing the entry sets them; an entry where they're not set (as in a 3.0 `e.phone`) dials with the current settings.
+* The phone book is a two-column lightbar, as CCGMS's dialing directory is: entries 1-10 on the left, 11-20 on the right, with an arrow between the columns pointing at the highlighted one, and its number, graphics mode and BPS rate below.
+kbd:[CRSR] keys move the highlight, kbd:[Return] dials it and kbd:[E] edits it; kbd:[D] (dial an address), kbd:[L]oad and kbd:[S]ave are as before, and kbd:[Q] goes back to the menu.
+3.0 listed the entries and asked for a number.
 
 ==== Other Changes
 

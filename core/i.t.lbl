@@ -112,21 +112,28 @@
 3330 &,4:a=peek(780):a$=chr$(a):if athen:&:t=.:goto 3330
 3332 t=t+1:if t<100 then 3330
 3334 gosub 3040:goto 3014
-3336 &"{f6}":a=val(mid$(an$,2,2)):if a$=an$then:&"Edit Which? {pound}i1":a=val(an$)
+3336 &"{clear}":a=pk
 3338 if a<1 or a>20 then 3350
 3340 p$="BBS Name  ":pl=.:&,60,1,16,s%(1,a),w$:poke 53252,16:&,1,32
 3342 if an$<>"" then:&,60,0,16,s%(1,a),an$:tz=1
 3344 p$="BBS Number":pl=.:&,60,1,14,s%(17,a),w$:poke 53252,14:&,1,32
 3346 if an$<>"" then:&,60,0,14,s%(17,a),an$:tz=1
 3348 gosub 3670
-3350 &"{clear}":&,18,0:a=.
-3352 for i=1 to 20:n%=i:&,60,1,16,s%(1,i),b$
-3354 &,60,1,14,s%(17,i),c$
-3356 &"{pound}#2{pound}# {pound}%n) {pound}$b{pound}{back arrow}24{pound}$c{f6}"
-3358 next:&"{pound}$l{f6}"
-3360 &"Enter: #, Dial, Edit, Load, Save? {pound}i1":a$=left$(an$,1)
-3362 on-(an$="D")-2*(an$="L")-3*(an$="S")-4*(a$="E") goto 3386,3390,3392,3336
-3364 a=val(an$):if a<1 or a>20 then 3120
+' 12/03/2026: the phone book is a two-column lightbar, as CCGMS's dialing directory is (see 3684)
+3350 &"{clear}":&,18,0:a=.:b$="":c$="":pb$="{space:40}":if pk<1 or pk>20 then pk=1
+3351 &,69,.,1," Phone Book{space:7}L Load  S Save  Q Quit",$8e
+3352 &,69,.,15,left$(" RETURN Dial  D Dial Address  E Edit"+pb$,40),$8e
+3353 for pn=1 to 10:gosub 3684:next
+3354 pc=pk:gosub 3690
+3355 &,61,.,12:&"{pound}g1":a$=an$
+3356 on-(a$=chr$(13))-2*(a$="D")-3*(a$="L")-4*(a$="S")-5*(a$="E")-6*(a$="Q" or a$="{back arrow}") goto 3364,3386,3390,3392,3336,3120
+3357 if a$="{down}" then pk=pk+1+20*(pk=20)
+3358 if a$="{up}" then pk=pk-1-20*(pk=1)
+3359 if a$="{left}" or a$="{right}" then pk=pk+10+20*(pk>10)
+3360 if a$="{clear}" then pk=1
+3361 if pk=pc then 3355
+3362 pn=pc+10*(pc>10):gosub 3684:pn=pk+10*(pk>10):gosub 3684:goto 3354
+3364 a=pk
 3366 &,60,1,16,s%(1,a),b$:if b$="" then 3350
 3368 n%=s%(24,a):gosub 3042
 3370 &,60,1,14,s%(17,a),an$
@@ -236,4 +243,24 @@
 3678 if an$>="0" and an$<="7" then b=val(an$)
 3680 a%=x+16*b:if a%<>n% then s%(24,a)=a%:tz=1
 3682 return
+' 3684: draw phone book row pn (1-10): entry pn in columns 0-17, entry pn+10 in 22-39, and
+' between them, in 18-21, an arrow pointing at the chosen entry pk if it's on this row.
+' &,69 draws on the console only (Image Term never has a caller), on rows 1-15: the title
+' and keys on row 1, the entries on rows 2-11, the cursor waiting at the start of the blank
+' row 12 (at column 39 its blink can leave a character behind), the chosen entry's number,
+' graphics mode and BPS rate on rows 13-14, and more keys on row 15. With the screen mask
+' off, &,69 rows 16-23 go to the mask's buffer, not the screen.
+' pk: the chosen entry (1-20), kept for the next visit; pc: the one before; pb$: 40 spaces
+' CRSR up/down: the entry above/below (down from 10 is 11, from 20 is 1);
+' CRSR left/right: the other column; CLR: entry 1
+3684 &,60,1,16,s%(1,pn),b$:&,69,.,pn+1,left$(" "+b$+pb$,18),3-126*(pk=pn)
+3685 &,60,1,16,s%(1,pn+10),b$:&,69,22,pn+1,left$(" "+b$+pb$,18),3-126*(pk=pn+10)
+3686 &,69,18,pn+1,mid$("     <-  -> ",1-4*(pk=pn)-8*(pk=pn+10),4),7:return
+' 3690: show entry pk's number, graphics mode and BPS rate (s%(24,pk), see 3660)
+3690 &,60,1,14,s%(17,pk),c$:&,69,.,13,left$(" Number: "+c$+pb$,40),3
+3691 n%=s%(24,pk):a=n% and 15:b=int(n%/16):if a>3 then a=.
+3692 if b>7 then b=.
+3693 b$=mid$("Not Set PETASCIIASCII   ANSI    ",a*8+1,8)
+3694 c$=mid$("Not Set300    1200   2400   4800   9600   19200  38400  ",b*7+1,7)
+3695 &,69,.,14,left$(" Graphics: "+b$+"  BPS: "+c$+pb$,40),3:return
 3699 rem:"i.t (c)nissa 230310 lh"
