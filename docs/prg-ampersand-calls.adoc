@@ -17,14 +17,14 @@ NOTE: This section is undergoing discovery of what some routines are for and how
 In BASIC, the `print` keyword (or its abbreviation, `?`) displays text on the screen.
 For example:
 
-[source,basic]
+[source,imagebasic]
 ----
 print"Hello there!"
 ----
 
 or
 
-[source,basic]
+[source,imagebasic]
 ----
 ?"Hello there!"
 ----
@@ -37,14 +37,14 @@ Hello there!
 
 You can substitute `&` in Image BBS to do the same thing:
 
-[source,basic]
+[source,imagebasic]
 & "Hello there!"
 
 But unlike BASIC, after outputting this text, the cursor remains on the same line--there is no automatic carriage return printed.
 
 It`'s as if a semicolon (`;`) was used after the `print` statement above--this keeps the text all on one line:
 
-[source,basic]
+[source,imagebasic]
 print"Hello ";"there!"
 
 Gives the result:
@@ -53,7 +53,7 @@ Gives the result:
 
 vs. printing on two lines:
 
-[source,basic]
+[source,imagebasic]
 print"Hello"
 print"there!"
 
@@ -82,7 +82,7 @@ However, ``print``ing in Commodore BASIC--and our BBS in this example--doesn`'t 
 A carriage return is the equivalent of a carriage return plus linefeed.
 ****
 
-[source,basic]
+[source,imagebasic]
 &"Hello there!"+chr$(13)
 
 `chr$()` (read it as "`character string`") is a function that outputs a character supplied in parentheses.
@@ -93,7 +93,7 @@ There is also a string variable defined in `im`: `r$=chr$(13)` (short for "`retu
 This is a handy shortcut.
 You can now code:
 
-[source,basic]
+[source,imagebasic]
 &"Hello there!"+r$
 
 // TODO: data file tutorial
@@ -159,7 +159,7 @@ The encoded characters are `chr$(133)`-`chr$(140)`:
 ===== Typed Input Is Encoded [[input-encoding]]
 
 Image BBS also encodes characters as they are typed.
-Its input routines, such as <<_1_input_line,`&,1`>> (line input) and `&,23` (get a character), replace each typed `,` `:` `"` `*` `?` `=` and `^` with its encoded character.
+Its input routines, such as <<amp-1-input-line,`&,1`>> (line input) and <<_23_get_character_from_modem,`&,23` Get Character from Modem>> (get a character), replace each typed `,` `:` `"` `*` `?` `=` and `^` with its encoded character.
 kbd:[Return] is left alone, since it ends the input.
 
 This means:
@@ -169,7 +169,7 @@ This means:
 A typed `?` arrives as `chr$(137)`, so `if an$="?" then...` is never true; use `if an$=chr$(137) then...`.
 * Wildcards typed for <<prg-structures.adoc#scan-for-string,`&,60,11` Scan for String>> arrive ready to use.
 
-There is no `&` call to encode a string built in BASIC; `&,15,2`, `&,15,4` and `&,64` only decode.
+There is no `&` call to encode a string built in BASIC; `&,15,2`, <<_15_4,`&,15,4` Decode All Function Keys>> and <<convstr,`&,64` Convert String>> only decode.
 Write the encoded characters in yourself, _e.g._ `"ok"+chr$(136)`.
 
 The encoding is done by `getchr` in `source/chrio.s`, from `getchr11` on: each character is looked up in the ML's `spchars` table, and if found (except kbd:[Return]), replaced with `$85` plus its position in the table.
@@ -178,20 +178,20 @@ The encoding is done by `getchr` in `source/chrio.s`, from `getchr11` on: each c
 
 This is a quick way to output the contents of `a$`.
 
-[source]
-a$="Hello therekbd:[f6]":&
+[source,imagebasic]
+a$="Hello there{f6}":&
 
 This outputs `Hello there` and a carriage return.
 
 We can take the previous example of:
 
-[source,basic]
+[source,imagebasic]
 &"Hello there!"+r$
 
 and simplify it further with:
 
-[source]
-`&"Hello there!kbd:[f6]"`
+[source,imagebasic]
+&"Hello there!{f6}"
 
 // TODO: `&"bla","bla"` # test this
 
@@ -200,12 +200,12 @@ TIP: Because of a quirk in the BASIC interpreter, you must follow a `then` claus
 
 In other words, the following results in a `?syntax&#160;&#160;error`:
 
-[source,basic]
+[source,imagebasic]
 if b then &"hello"
 
 This must be used instead:
 
-[source,basic]
+[source,imagebasic]
 if b then:&"hello"
 ====
 
@@ -253,7 +253,7 @@ The position to wrap words is usually 40 columns on the console, whatever the re
 
 Setting the variable `lp=1` and outputting text with `&"..."` will enable word-wrap.
 
-[source,basic]
+[source,imagebasic]
 t=50:lp=1:&"Generating {pound}!t unique random numbers..."
 
 outputs:
@@ -261,6 +261,10 @@ outputs:
  Generating 50 unique random numbers...
 
 Setting `lp=0` disables word-wrap, so words continue past the right margin.
+
+NOTE: With `lp=1`, `&` ends its output with a carriage return of its own, unless the last character was a space, and then sets `lp` back to `0` (`source/strio.s`, `outstr3`).
+So don't end a word-wrapped line with `\{f6}` as well: it would be followed by a blank line.
+Set `lp=1` again before each `&` that should wrap.
 
 ==== Set Margins
 
@@ -288,7 +292,7 @@ The use of `&#163;m<__x__` and `&#163;m>__x__` together allows you to make "`blo
 
 NOTE: Outputting a string which itself contains MCI commands or MCI string variables will not work as expected, _e.g._:
 
-[source,basic]
+[source,imagebasic]
 c$="Hi":c%=3:z$="£$c £#3£#0£%c":&"£$z"
 
 does not output `z$` (`£$c` outputs `c$`, `£#3` sets 3 leading characters, `£#0` sets the fill character to `0`, and `£%c` displays the value of `c%`).
@@ -298,7 +302,7 @@ It outputs a literal
 
 Instead, do this:
 
-[source,basic]
+[source,imagebasic]
 c$="Hi":c%=3:z$="£$c £#3£# £%c":&z$
 
 This outputs as expected:
@@ -332,19 +336,19 @@ To output a two-character variable name (_e.g._, `xx`, `c1`), you have some choi
 
 * assign the two-character variable name to a single letter variable name, _e.g._:
 
-[source,basic]
+[source,imagebasic]
 xx=500:x=xx:&"Blocks free: £!x"
 
 Output `Blocks free: 500`.
 
 * output the two-character variable using the `str$()` function, which _will_ output a leading space if the value is positive or zero, or a leading `-` if the value is negative:
 
-[source, basic]
+[source,imagebasic]
 xx=100:&"Number of days:"+str$(xx)
 
 Output ``Number of days: 100``.
 
-[source, basic]
+[source,imagebasic]
 xx=-3.14:&"Value of pi in the mirror universe:"+str$(xx)
 
 Output `Value of pi in the mirror universe:-3.14`
@@ -360,7 +364,7 @@ Substitute the appropriate number in its place.
 
 .Example
 
-`&,40`: perform garbage collection
+<<_40_forcegc,`&,40` forcegc>>: perform garbage collection
 
 `&,_call[,optional]_`::
 This means that, again, `&,_call_` is required.
@@ -370,7 +374,7 @@ If it is supplied, there needs to be a `,` and the appropriate parameter substit
 
 .Example
 
-`&,9,1`: display `a$` in the 16-character programmable window
+<<amp-9-bottom-variable,`&,9,1` Bottom Variable>>: display `a$` in the 16-character programmable window
 
 // &,_call_[,_optional_[,_parameter_]] -- don't think this ever happens
 
@@ -391,7 +395,7 @@ Examples of setup, the `&` call being used, and some typical results are listed 
 
 '''
 
-=== `&,1` Input Line
+=== `&,1` Input Line [[amp-1-input-line]]
 
 `&,1` accepts input from the user at a prompt.
 It handles features including word wrap, MCI access, line length, and the ability to type graphics characters.
@@ -420,9 +424,7 @@ _Parameters:_
 
 `&,1,_editor_[,_password_]`
 
-====
-NOTE: Not all of these parameters are currently understood.
-====
+`editor` and `password` are the `&` call's _x_ and _y_ values: the input routine (`inline`, in `source/swap1.s`) gets them in the X and Y registers.
 
 `editor`: editor flags:
 
@@ -437,21 +439,21 @@ Bits may be combined to perform multiple functions.
 
 |=====
 | Binary | Decimal | Purpose (if set)
-| %00000001 | 1 | disable typing graphics characters
+| %00000001 | 1 | allow typing graphics, color and cursor characters
 
 | %00000010 | 2 | kbd:[.] or kbd:[/] on column one exits input
 
-| %00000100 | 4 | disable prompt (`p$`)
+| %00000100 | 4 | don't show the prompt (`p$`)
 
-| %00001000 | 8 | disable typing kbd:[&#163;] (the MCI command character)
+| %00001000 | 8 | allow typing kbd:[&#163;] (the MCI command character)
 
 | %00010000 | 16 | enable word-wrap
 
 | %00100000 | 32 | enable edit mode
 
-| %01000000 | 64 | ignore time remaining
+| %01000000 | 64 | ignore time remaining (input isn't cut off when time runs out)
 
-| %10000000 | 128 | disable typing kbd:[Delete] on column one to exit input
+| %10000000 | 128 | kbd:[Delete] on column one exits input
 |=====
 
 _Exit:_
@@ -492,7 +494,7 @@ If the user did not type anything and just hit kbd:[Return] or kbd:[Enter], `an$
 
 _Explanations:_
 
-#TODO#: demonstrations of each mode in `i.test calls`
+Test program: `core/tests/i.test calls.lbl`, line `{:3250}`: password input, masked and not shown, and input with any editor flags, which you turn on and off one at a time from a list.
 
 Edit mode::
 The prompt (`p$`) is displayed, and the default response (`w$`) is displayed.
@@ -504,19 +506,18 @@ Then, the prompt (`p$`) is displayed again, and one of three choices can be made
 
 `password`: password flags:
 
-// NOTE: These haven't been tested, just going by what Ray said
-
 .Input Line: Password Entry Control Bits
 [%header]
 [%autowidth]
 |=====
 | Binary | Decimal | Purpose
-| `%00000001` | 1| password mask enabled for output
-
-[uses mask character in `peek(17138)`]
-
-| `%00000010` | 2| no output
+| `%00000001` | 1 | show the mask character, `peek(4850)` (`$12f2`; `X` when Image starts), for each character typed
+| `%00000010` | 2 | no output: nothing typed is shown
 |=====
+
+`an$` holds what was actually typed either way.
+
+NOTE: Before October 2026, `&,1` left the password flags set when it returned, so after `&,1,_x_,1` everything Image printed came out as the mask character until the next `&,1`. `&,1` now clears them when input ends, as <<_6_password_input,`&,6` Password Input>> always did.
 
 _Exit:_
 
@@ -524,10 +525,20 @@ _Exit:_
 
 _Examples:_
 
-#TODO#: write examples for each option.
+.Input Line: Password, Masked
+[source,imagebasic]
+poke 53252,15:p$="Password":&,1,0,1
+
+`&,1,0,1`: no editor flags; password flag 1 shows the mask character (`X` unless changed with `poke 4850,_char_`) for each character typed.
+
+.Input Line: Password, Not Shown
+[source,imagebasic]
+poke 53252,15:p$="Password":&,1,0,2
+
+`&,1,0,2`: password flag 2 shows nothing as the user types.
 
 .Input Line: Set Line Length and Prompt
-[source,basic]
+[source,imagebasic]
 poke 53252,10:p$="Name":&,1
 
 `poke 53252,10`: Set the input length to 10 characters.
@@ -537,7 +548,7 @@ poke 53252,10:p$="Name":&,1
 `&,1`: Allow user input, and return string in `an$`.
 
 .Input Line: Set Line Length, Default Text, Prompt and Edit Mode
-[source,basic]
+[source,imagebasic]
 poke 53252,20:w$=na$:p$="Handle":&,1,32:if an$<>"" then na$=an$
 
 `poke 53252,20`: Set the input length to 20 characters.
@@ -560,7 +571,7 @@ The string typed in response to a prompt is returned in `an$`.
 If something else was typed (`an$<>""`), assign `na$` to what was typed (`an$`).
 
 .Input Line: Set Line Length, Default Text, Prompt and Allow MCI & Graphics Characters
-[source,basic]
+[source,imagebasic]
 poke 53252,30:p$="New Prompt":&,1,9:if an$<>"" then po$=an$
 
 `poke 53252,30`: Set the input length to 30 characters.
@@ -623,7 +634,7 @@ data <1>
 <2> a 30-character string (with `+` every 5 characters to simplify keeping track of string position), used to demonstrate `&,2,2,25`
 
 .i.read test file
-[source, basic]
+[source,imagebasic]
 3000 dr=1:a$="s.test file,s,r":gosub 4 <1>
 3002 if e% then:&:goto 3100 <2>
 3004 &,2,2:& <3>
@@ -700,26 +711,42 @@ Get the version information embedded in the BBS ML.
 
 _Exit:_
 
-`lp`: major/minor (1.3)
+`lp`: version, major.minor, as a floating-point number (`3.1`)
 
-`a%`: revision (1)
+`a%`: revision (`0`)
 
-`a$`: date (`"12/29/91  1:18p"`)
+`a$`: the first 8 characters of the git commit the ML was built from (`"f9850df0"`).
+In Image 1.3 it was the date the ML was made (`"12/29/91  1:18p"`).
 
-// im 1335: "Image BBS 64 V1.3.1: 12/29/91  1:18p"
+To show the version, print `lp`, a period, and `a%`:
+
+[source]
+----
+&,5:v=lp:&"Image BBS 64 v{pound}!v.{pound}%a{colon} {pound}$a{f6}"
+----
+
+shows `Image BBS 64 v3.1.0: f9850df0`.
+Image 1.3's `im` (line 1335) showed `Image BBS 64 V1.3.1: 12/29/91  1:18p` this way.
+
+Until 10/13/2026, the 3.0 ML returned version 2.0 and never set `a%`, so this showed `2.` followed by whatever `a%` happened to be.
+The version and revision are at the end of `source/ml.s` (`versnum`, `version_revision`).
+
+Test program: `core/tests/i.test calls.lbl`, line `{:3450}`.
 
 '''
 
 === `&,6` Password Input
 
-Sets the input length to 14, and displays a definable mask character rather than the actual characters typed.
+Sets the input length to 15, converts what's typed to upper case, and shows a mask character for each character typed instead of the character itself; it doesn't show `p$`.
 The text typed is returned in plain (non-masked) text.
+It's <<amp-1-input-line,`&,1` Input Line>> with password flag 1 set.
 
 _Parameters:_
 
-`poke 17138,_mask_`: display _mask_ character instead of the user's input
+`&,6[,_x_]`: _x_ is more password flags, as for `&,1`: `&,6,2` shows nothing at all.
 
-You could do `poke 17138,asc("X")` to set the mask character to `X`.
+`poke 4850,_mask_`: show _mask_ (a character code) instead of each character typed.
+Image sets it to `X` when it starts; `+poke 4850,asc("*")+` changes it to `+*+`.
 
 _Exit:_
 
@@ -728,7 +755,7 @@ _Exit:_
 _Example:_
 
 .im: Password Mask
-[source,basic]
+[source,imagebasic]
 263 &"Password: ":&,6:if an$<>ep$ then:&"Incorrect Password."
 
 `&"Password: "`: Display the prompt ``Password: ``.
@@ -789,28 +816,28 @@ Not all segments are currently defined.
 ////
 
 .im: Load Protocol File, Method 1
-[source,basic]
+[source,imagebasic]
 29 ml$="++ "+a$:a$=dr$+ml$:&,7,dv%,2:goto 5
 
 This line loads an ML protocol (`++` file).
 
-[source,basic]
+[source,imagebasic]
 ml$="++ "+a$
 
 Assign `ml$` the ``++ `` prefix for error reporting purposes.
 
-[source,basic]
+[source,imagebasic]
 a$=dr$+ml$
 
 Concatenate `dr$` (the current drive prefix) and `ml$` (discussed above) into `a$`.
 This is the filename to load.
 
-[source,basic]
+[source,imagebasic]
 &,7,dv%,2
 
 Do a module load using device `dv%` into segment 2 (the protocol address, `49152` or `$c000`).
 
-[source,basic]
+[source,imagebasic]
 goto 5
 
 Check for a DOS error and `return` from the subroutine.
@@ -851,7 +878,7 @@ This leads to a `?syntax  error`.
 ====
 
 .Display Entire s. Disk Directory
-[source, basic]
+[source,imagebasic]
 3000 dr=1:gosub 3:open 2,dv%,0,"$"+dr$+"*":get#2,a$,a$ <1>
  3002 &,8,2,0:close 2:goto 300 <2>
 
@@ -865,7 +892,7 @@ The secondary address must be **`0`** to instruct the drive to return the disk d
 
 '''
 
-=== `&,9` Bottom Variable
+=== `&,9` Bottom Variable [[amp-9-bottom-variable]]
 
 Output variables to 16-character status window.
 
@@ -878,7 +905,7 @@ _Parameters:_
 |====================
 |  Variable  |  Variable  |  Variable  |  Variable  |  Variable
 |  ``0 an$`` | ``10 tt$`` | ``20 nl `` | ``30 a% `` | ``40 f1$``
-|  ``1 a$ `` | ``11 na$`` | ``21 ul `` | ``31 b$ `` | ``41 f2$``
+|  ``1 a$ `` | ``11 na$`` | ``21 ul `` | ``31 b% `` | ``41 f2$``
 |  ``2 b$ `` | ``12 rn$`` | ``22 qe `` | ``32 dv%`` | ``42 f3$``
 |  ``3 tr$`` | ``13 ph$`` | ``23 rq `` | ``33 dr$`` | ``43 f4$``
 |  ``4 d1$`` | ``14 ak$`` | ``24 ac%`` | ``34 c1$`` | ``44 f5$``
@@ -888,6 +915,11 @@ _Parameters:_
 |  ``8 d5$`` | ``18 sh `` | ``28 p$ `` | ``38 kp%`` | ``48 mp$``
 |  ``9 ld$`` | ``19 mw `` | ``29 tr%`` | ``39 c3$`` | ``49 mn%``
 |====================
+
+Number variables (``lp``, ``a%`` and so on) are shown as digits, as `print` would show them but without the leading space; negative integers have a minus sign.
+
+NOTE: Before October 2026, `&,9` only handled strings: it showed garbage for a number variable.
+`btmvar` (`source/swap2.s`) now checks the variable's type first.
 
 _Examples:_
 
@@ -1000,7 +1032,7 @@ TIP: Related string conversion functions can be found at  <<convert>>.
 
 Convert an 11-digit Image BBS-formatted date into a long date string.
 
-[source,basic]
+[source,imagebasic]
 an$=d1$:&,15:&an$
 
 .Result
@@ -1107,7 +1139,7 @@ As the table above shows, this string stands for `Mon May 17, 2021&#160;&#160;9:
 NOTE: You can also output kbd:[Ctrl+d] or `chr$(4)` in an `&` statement to convert an 11-digit date/time string to a long date/time string.
 Both these statements output the same string as above:
 
-* `a$="22105178944":&"kbd:[Ctrl+d]"+a$`
+* `a$="22105178944":&"` kbd:[Ctrl+D] `"+a$` (in a C64List listing, kbd:[Ctrl+D] is written `{$04}`)
 * `a$="22105178944":&chr$(4)+a$`
 
 // Jay Campey:
@@ -1120,11 +1152,11 @@ Outputting the date and time this way also outputs the user's time zone.
 
 Changes an all-uppercase string (such as a user's handle) to mixed case.
 The first letter of each word is changed to uppercase, and the other letters to lowercase.
-A word starts after any character that isn't a letter, except `'`: `O'MALLEY'S BAR` becomes `O'malley's Bar`.
+A word starts after any character that isn't a letter, except `'`: `O\'MALLEY\'S BAR` becomes `O\'malley\'s Bar`.
 
 This is the same as <<convstr,`&,64,1`>>.
 
-[source,basic]
+[source,imagebasic]
 .Example
 ----
 an$="THE CHIEF":&,15,1:&an$
@@ -1144,7 +1176,7 @@ To decode all eight, use <<_15_4,`&,15,4`>>.
 This is the same as <<convstr,`&,64,2`>>.
 
 Based on code from `i.t` (the Image terminal)::
-`an$="hostkbd:[f3]port":&,15,2:&"&#163;v7kbd:[f6]"`
+`an$="host{f3}port":&,15,2:&"{pound}v7{f6}"`
 
 .Result:
  host:port
@@ -1155,7 +1187,7 @@ Based on code from `i.t` (the Image terminal)::
 
 Replaces each of the characters `$ , * ? : = ;` in `an$` with `-`, so that `an$` can be used as part of a filename.
 
-[source,basic]
+[source,imagebasic]
 an$="FILE: A*B?"+"":&,15,3:&an$
 
 .Result
@@ -1173,7 +1205,7 @@ See <<encoded-function-keys>>.
 This is the same as <<convstr,`&,64,4`>>.
 
 ====
-NOTE: `&,15,1` through `&,15,4` all go through the same entry in ``&,15``'s table, so they can look like the same call in the source.
+NOTE: <<_15_1,`&,15,1` Title Case>> through `&,15,4` all go through the same entry in ``&,15``'s table, so they can look like the same call in the source.
 The sub-function number is passed along to <<convstr,`&,64`>>, which picks the conversion.
 ====
 
@@ -1189,7 +1221,7 @@ Convert an 11-digit Image BBS date in `an$` into a 10-digit, sortable `yymmddhhm
 
 If `an$` is not exactly 11 characters long, it is left unchanged.
 
-[source,basic]
+[source,imagebasic]
 an$="61112250412":&,15,5:&an$
 
 .Result
@@ -1212,10 +1244,10 @@ You can specify the character to scan for in one of two ways:
 * _x_, the PETSCII value of the character
 * use the `asc("_x_")` function, which returns the ASCII (or PETSCII) value of character _x_
 
-If the specified character is found in `an$`, split it into two strings:
+If the specified character is found in `an$`, split it into two strings (the character itself is dropped):
 
-* `an$` now ends before the specified character was found
-* `a$` begins after the specified character was found to the end of the string
+* `a$` holds the part of `an$` before the character
+* `an$` holds the rest, from after the character to the end of the string
 
 .Details: Split on Space, Two Ways
 ****
@@ -1246,11 +1278,11 @@ This splits `"Hello world"` at the `" "` (space), resulting in `a$="Hello"` and 
 ****
 
 ====
-TIP: If the specified character is not found in `an$`, `a$=""`, a null string.
+TIP: If the specified character is not found in `an$`, `a$` gets all of `an$`, and `an$` becomes `""`, a null string.
 ====
 
 // ====
-[source, basic]
+[source,imagebasic]
 .im
 ----
 312 &,15,6,140:uu$=an$:an$=a$
@@ -1272,9 +1304,9 @@ In our example, it would be `a$="SB4,3"`, and `an$="R1\^>^RN"`.
 [start=2]
 . `uu$=an$`: next, assign `an$` (the remainder of the stacked commands in the sequence) to `uu$` (used for command stacking elsewhere)
 
-. `an$=a$`: lastly, since the remainder of the stacked command string after the `^` is now stored in `a$`, `a$` is assigned back to `an$` in order to continue parsing the stacked commands.
+. `an$=a$`: lastly, the first command, now in `a$`, is assigned back to `an$`, which is the command to run next.
 
-In our example, it would be `an$="R1\^>^RN"`.
+In our example, it would be `an$="SB4,3"`, with `uu$="R1\^>^RN"` kept for the commands after it.
 
 This process repeats until the entire string is parsed.
 
@@ -1298,11 +1330,7 @@ _Parameters:_
 Following `&,16` with a _sub-function_ number (_e.g._, `&,16,2`) calls a sub-function of the module through a _jump table_.
 
 ====
-INFO: Refer to xref:appendix-jump-table.adoc for more information.
-====
-
-====
-TIP: Refer to xref:prg-machine-language.adoc#protocols[Protocols] for more information and listings of jump tables.
+TIP: Refer to <<appendix-jump-tables>> (xref:appendix-jump-tables[xrefstyle=short]) for more information.
 ====
 
 '''
@@ -1388,7 +1416,7 @@ _Example:_
 
 '''
 
-=== `&,22` Wait _x_ Tenths of a Second
+=== `&,22` Wait _x_ Tenths of a Second [[amp-22-wait]]
 
 This waits for any interval from .1 second to 25.5 seconds, in 1/10-second steps.
 
@@ -1465,7 +1493,7 @@ xchrout1:
 `source/swap1.s` has a variant, `xchrout0`, which outputs nothing at all when the password "`no output`" mode is on (`passmode` bit 1).
 
 * From BASIC, `&"`...`"` is the usual way to output text.
-A single character could be sent with `poke 254,`_c_`:&,24`, though this hasn't been tested.
+A single character could be sent with ``poke 254,``__c__``:&,24``, though this hasn't been tested.
 
 ==== What It Does
 
@@ -1515,15 +1543,37 @@ _Parameters:_
 
 `&,25,_sound_[,_repeat_]`
 
-_sound_=
+[%autowidth]
+[%header]
+|===
+| _sound_ | Sound
 
-	&,25,0  beep
-	&,25,1	ding
-	&,25,2	higher pitched ding
-	&,25,3	gong sound from CCGMS (a terminal program)
+| `0` | Beep (silent if the lightbar's `Bel` right checkmark, Local Beeps Disable, is on)
+| `1` | Ding
+| `2` | Higher-pitched ding
+| `3` | Gong (from the CCGMS terminal program)
+| `255` | Stop a repeating sound (_repeat_ is not needed)
+|===
 
-`repeat=`
-Number of times to repeat: [`0`: Stop repeat | `1-254`: Repeat count | `255`: infinite]
+[%autowidth]
+[%header]
+|===
+| _repeat_ | Plays the sound
+
+| `0` | Once
+| `1`-`254` | _repeat_ more times after the first (`&,25,1,2` dings three times)
+| `255` | Over and over, until `&,25,255`
+|===
+
+While a sound is repeating, any other `&,25` call except `&,25,255` is ignored.
+The repeats are timed by the interrupt routine, so the program carries on while the sound plays.
+Entering chat mode also stops a repeating sound.
+
+Only sounds `0`-`3` are defined: each is 16 bytes of the 64-byte sound table at `$13f0`, so a higher number reads whatever follows the table.
+
+Source: `source/swap2.s` (`sound`); the repeats are in `source/irqhn.s`.
+
+Test program: `core/tests/i.test calls.lbl`, line `{:4450}`: play each sound once, repeat one, play one forever, and see that another `&,25` is ignored while it does.
 
 === `&,26` Find Record by Flags and Name [[ecschk]]
 
@@ -1632,7 +1682,7 @@ If _size_ is less than 14, only the name bytes up to the end of the record are c
 
 Structs store each record's fields next to each other, so in `t%(7,2)` each record `t%(0-7,_r_)` is 8 integers, or 16 bytes long.
 
-[source,basic]
+[source,imagebasic]
 dim t%(7,2)
 t%(1,1)=1:&,60,0,8,t%(3,1),"FOO"
 t%(1,2)=2:&,60,0,8,t%(3,2),"BAR"
@@ -1660,7 +1710,7 @@ You pass in what the user typed as _string$_, and a _mask_ with the user's own a
 If the command is in the table _and_ the user's bit is set in its flag word, `a%` returns its record number; otherwise, `0`.
 The program can then branch on that number, with `on a% goto...` or <<calcgoto,`&,66` Calculated `goto`>>.
 
-===== Why the Mask Is Probably a "`Who's Allowed`" Bit
+===== Why the Mask Is Probably a "`Who\'s Allowed`" Bit
 
 The ECS (Extended Command Set) module used by <<_42_check_for_ecs_command,`&,42`>> does almost the same job, and its code shows what the mask is for.
 It builds a mask with one bit set for the user's access level, `ac%`, by shifting a `1` bit left `ac%` times:
@@ -1679,11 +1729,11 @@ dex
 bpl ecsc3
 
 It then ``and``s that bit with each command's access bytes, and compares the command name: the same pattern as `&,26`.
-The difference is that `&,26` lets the caller choose the mask, the record size and where the table is, while `&,42` uses its own fixed ECS table format.
+The difference is that `&,26` lets the caller choose the mask, the record size and where the table is, while <<_42_ecs_commands,`&,42` ECS Commands>> uses its own fixed ECS table format.
 
 ===== Example: An Access-Checked Command Lookup
 
-[source,basic]
+[source,imagebasic]
 ' ct%(7,n): command table; name in ct%(3,r), allowed access groups in ct%(1,r)
 ' nc: number of commands; cm$: command the user typed
 ' a level 5 user has mask 2^5=32
@@ -1731,10 +1781,10 @@ To check this description against the code:
 | Name test
 | `source/miscl.s`: `ecsscan1` / `ecsscan2`
 
-| `chr$(0)` padding by `&,60,0`
+| `chr$(0)` padding by <<prg-structures.adoc#put-string,`&,60,0` Put String>>
 | `source/miscl.s`: `putstruc`
 
-| `&,42`'s access level mask, used in <<ecschk-possible-use>>
+| ``&,42``'s access level mask, used in <<ecschk-possible-use>>
 | `source/ecs.s`: `ecschk:` and `ecsc3` (namespace `ecsml`)
 |===
 
@@ -1753,7 +1803,7 @@ This erases unnecessary variables after they're done being used.
 ==== Creating New Arrays
 
 If you define any new arrays in a module, be sure not to consume unnecessary memory after you end the module.
-You can do this by using the `&,27` (array pointer save) and `&,28` (array pointer restore) calls.
+You can do this by using the `&,27` (array pointer save) and <<restore-variable-pointers,`&,28` Restore Variable Pointers>> (array pointer restore) calls.
 
 ====
 Image 1.2 had just one level of variable pointer save and restore.
@@ -1773,15 +1823,15 @@ Image 1.3 and above adds multiple levels of save and restore with an additional 
 
 <2> create new array
 
-<3> `&,28,2`: restore level 2 array pointers (this frees up memory used by the array but preserves level 1 system variables still needed by the BBS). `goto 300`: go to main prompt.
+<3> <<restore-variable-pointers,`&,28,2` Restore Variable Pointers>>: restore level 2 array pointers (this frees up memory used by the array but preserves level 1 system variables still needed by the BBS). `goto 300`: go to main prompt.
 
 #TODO#: I would like a diagram of array pointers, creating new arrays, restoring old pointers here.
 
 ====
-TIP: The main prompt restores level 1 array pointers and already does a `&,28,1` there.
+TIP: The main prompt restores level 1 array pointers and already does a <<restore-variable-pointers,`&,28,1` Restore Variable Pointers>> there.
 
-If you substitute `&,27,1` for `&,27,2` and `&,28,1` for `&,28,2` in the above code, line 300 will redo `&,28,1`.
-This causes a `?redim'd array&#160;&#160;error in 306` (_i.e._, redimensioned array error; an array can't be ``dim``ensioned twice).
+If you substitute `&,27,1` for `&,27,2` and <<restore-variable-pointers,`&,28,1` Restore Variable Pointers>> for `&,28,2` in the above code, line 300 will redo `&,28,1`.
+This causes a `?redim\'d array&#160;&#160;error in 306` (_i.e._, redimensioned array error; an array can't be ``dim``ensioned twice).
 ====
 
 '''
@@ -2058,7 +2108,7 @@ _Enter:_
 TIP: Line 4016 is the root example, lines 4010 and 4018 are provided for context.
 
 .i.IM/ecs: Save ECS Definitions to Disk
-[source,basic]
+[source,imagebasic]
 ----
 4010 tt$(n+1)=chr$(0):&,42,3,n+1:return <1>
 
@@ -2272,7 +2322,7 @@ If it doesn't, `poke 4836,1` should make it start counting.
 
 Line 375 of `im` uses `&,53` and then displays a sysop screen mask:
 
-[source,basic]
+[source,imagebasic]
 375 &,53,a:im=2+a:goto 443 <1>
 
 <1> `&,53,a`: reset the indicators and flags, and store `a` in `curdsp`.
@@ -2397,17 +2447,17 @@ _Parameters:_
 
 `minute`: minute
 
-`&,58` shares its code with `&,62` (`setalm` and `settim` in `source/irqhn.s`).
+`&,58` shares its code with <<set-time,`&,62` Set Time>> (`setalm` and `settim` in `source/irqhn.s`).
 The differences are that `&,58` writes to the CIA's alarm registers instead of the clock, and does _not_ swap hours `12` and `92` (see <<set-time>>).
 A BASIC program has to do that swap itself.
 
 _Example:_
 
 .im: set the clock, then the alarm
-[source,basic]
+[source,imagebasic]
 &,62,b,c:b=b+80*((b=92)-(b=12))+12*((b=93)or(b=13)):&,58,b,.
 
-After setting the clock to `b`:`c`, this swaps hours `12` and `92` in `b`, then sets the alarm to `b`:`00`.
+After setting the clock to ``b``:``c``, this swaps hours `12` and `92` in `b`, then sets the alarm to ``b``:``00``.
 
 The expression also changes `13` to `1` and `93` to `81`, though neither can come from `d1$`.
 This suggests the alarm was meant to be set to the top of the _next_ hour (`b+1`).
@@ -2500,11 +2550,11 @@ NOTE: `0,0` is the top left corner of the screen.
 So it only changes where the next character printed on the local screen appears.
 
 .im: Position Terminal Cursor
-[source,basic]
+[source,imagebasic]
 4004 &,38:&,61,.,8:print"&,37:goto300:":end
 
 `&,61,0,8`: position the cursor at column 0, row 8 (the ninth line), then `print` recovery information if the BBS crashes.
-Since this is printed with BASIC's `print` after `&,38` (trap off), it only needs the local cursor.
+Since this is printed with BASIC's `print` after <<_38_trapoff,`&,38` trapoff>> (trap off), it only needs the local cursor.
 
 '''
 
@@ -2582,7 +2632,7 @@ If a user is online with 1-100 minutes left, this also takes 1 minute off their 
 ==== Example
 
 .im: set the date and time from z$
-[source,basic]
+[source,imagebasic]
 a=val(left$(z$,1)):gosub {:3184}:poke 52935,a
 a=val(mid$(z$,2,2)):gosub {:3184}:poke 52938,a
 a=val(mid$(z$,4,2)):gosub {:3184}:poke 52936,a
@@ -2604,7 +2654,7 @@ c=val(mid$(z$,10,2))
 | `&,62` jump table entry
 | `source/jmptb.s`: `.word settim //&,62`
 
-| `settim` routine (shared with `setalm`, `&,58`)
+| `settim` routine (shared with `setalm`, <<set-alarm,`&,58` setalarm>>)
 | `source/irqhn.s`: `settim:` through `settim5:`
 
 | 12/92 swap
@@ -2654,7 +2704,7 @@ NOTE: This description comes from reading the source code (see <<convstr-source>
 | `1`
 | `convnam`
 | Title case: the first letter of each word becomes uppercase, the other letters lowercase.
-A word starts after any character that isn't a letter, except `'`: `O'MALLEY'S BAR` becomes `O'malley's Bar`.
+A word starts after any character that isn't a letter, except `'`: `O\'MALLEY\'S BAR` becomes `O\'malley\'s Bar`.
 | <<_15_1,`&,15,1`>>
 
 | `2`
@@ -2682,17 +2732,17 @@ Leaves kbd:[f5] (`"`), kbd:[f6] (kbd:[Return]) and kbd:[f8] (`^`) encoded, since
 See <<encoded-function-keys>> for the function key encoding.
 
 .Example
-[source,basic]
+[source,imagebasic]
 an$="host{f3}port"+"":&,64,2:&an$
 
 .Result
  host:port
 
 ====
-CAUTION: `an$` is changed _in place_: the conversion overwrites the characters wherever `an$`'s text is stored.
+CAUTION: `an$` is changed _in place_: the conversion overwrites the characters wherever ``an$``'s text is stored.
 If `an$` was assigned a string literal (`an$="THE CHIEF"`), its text is the literal inside your program, so the program line itself is changed.
 If it was assigned from another variable (`an$=a$`), that variable may share the same text.
-Adding `+""` (`an$="THE CHIEF"+""`) makes a separate copy first.
+Adding `{plus}""` (`an$="THE CHIEF"{plus}""`) makes a separate copy first.
 ====
 
 ==== Source References [[convstr-source]]
@@ -2711,11 +2761,11 @@ Adding `+""` (`an$="THE CHIEF"+""`) makes a separate copy first.
 | Conversions
 | `source/swap2.s`: `convnam` (with `isalpha`), `convdsk` (with table `convd0`), `convimg` (with table `convi0`); `source/ml.s`: `chkspcl0` (with table `spchars`)
 
-| `&,15,1`-`&,15,4` using `&,64`
+| <<_15_1,`&,15,1` Title Case>>-<<_15_4,`&,15,4` Decode All Function Keys>> using `&,64`
 | `source/strio.s`: `convtbl`/`convtbh`, which send sub-functions 1-4 to `convstr`; `source/calls.s`: `convstr:` (jump table entry 64)
 |===
 
-Test program: `core/tests/i.test-convert.lbl`.
+Test program: `core/tests/i.test convert.lbl`.
 
 '''
 
@@ -2743,14 +2793,14 @@ The hour is adjusted for the user`'s time zone.
 |===
 
 .Example
-[source,basic]
+[source,imagebasic]
 d$="30408178427":for i=1 to 11:poke 830+i,asc(mid$(d$,i,1)):next
 &,65:for i=5856 to 5880:&chr$(peek(i)):next
 
 ====
 NOTE: Before Image BBS 3.0's source was available, `&,65` was believed to be a group of string conversion functions.
 Those are <<convstr,`&,64`>>.
-In the jump table, `&,64` is `$f809` (the `swap2` module) and `&,65` is `$fc09` (the `swap3` module, routine `convdate`); `&,15` calls entry 65 to build its long date.
+In the jump table, `&,64` is `$f809` (the `swap2` module) and `&,65` is `$fc09` (the `swap3` module, routine `convdate`); <<convan,`&,15` Convert `an$`>> calls entry 65 to build its long date.
 ====
 
 '''
@@ -2774,7 +2824,7 @@ The `a%+1` is necessary because `on-goto` does not recognize when variables equa
 ====
 
 .BASIC on-goto
-[source,basic]
+[source,imagebasic]
 3000 a%=rnd(1)*14
 3010 on a%+1 goto 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000, 5100, 5200, 5300
 4000 rem code
@@ -2786,7 +2836,7 @@ The `a%+1` is necessary because `on-goto` does not recognize when variables equa
 The same thing can be written like so (which uses 19 bytes):
 
 .&,66: Calculated goto
-[source,basic]
+[source,imagebasic]
 3000 a%=4000+a%*100:&,66
 4000 &"£!a{f6}":goto 300:rem print "1"
 4100 &"£!a{f6}":goto 300:rem print "2"
@@ -2852,7 +2902,7 @@ fora=0to13:?a,3000+a*100:next
 
 Based on the value of `a%` (including `0`), `&,66,1` will `gosub` lines starting at `3100`, in increments of 50 (`0`=3100, `1`=3150, `2`=3200, `3`=3250, etc).
 
-[source,basic]
+[source,imagebasic]
 a%=3:a%=3100+a%*50:&,66,1
 
 would `gosub 3250`.
@@ -2874,7 +2924,7 @@ Display the copyright message.
 
 // Ray:
 
-Certain sub-functions of `&,60` are re-directed here.
+Certain sub-functions of <<_60_structures,`&,60` Structures>> are re-directed here.
 
 '''
 
@@ -2913,7 +2963,7 @@ For reversed colors, add `$80` (or `128` decimal).
 _Example:_
 
 .im: Display String on Console
-[source,basic]
+[source,imagebasic]
 13 &,69,4,21,left$(" "+cm$+"{21 spaces}",22),$8c
 
 [start=1]
@@ -3004,13 +3054,13 @@ Before moving, it checks the caller's terminal (`cursmode`):
 |===
 
 .i.IM: Position Terminal Cursor
-[source,basic]
+[source,imagebasic]
 3350 ... &,70,.,n/2+8.5:&"{white}"
 
 ==== `&,61` or `&,70`?
 
-`&,61` moves only the local cursor, using the KERNAL; `&,70` moves the caller's cursor as well, by sending cursor codes.
+`&,61` moves only the local cursor, using the KERNAL; <<position-cursor,`&,70` Position Terminal Cursor>> moves the caller's cursor as well, by sending cursor codes.
 
 NOTE: The visual editor (`source/visual.s`) has its own `crsrpos`, which keeps track of where the caller's cursor is and uses whichever is cheaper: cursor keys from where it is, or kbd:[Home] first.
-`&,70` could do the same by reading the local cursor position from the KERNAL (`$d3`, `$d6`), which follows what has been sent, though that needs checking with the screen mask on.
+<<position-cursor,`&,70` Position Terminal Cursor>> could do the same by reading the local cursor position from the KERNAL (`$d3`, `$d6`), which follows what has been sent, though that needs checking with the screen mask on.
 

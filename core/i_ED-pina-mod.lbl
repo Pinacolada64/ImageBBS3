@@ -6,6 +6,11 @@
 {uses:3_0-assigns.lbl}
 
 {quoter:32=space}
+' 10/14/2026: 1.x im lines changed to 3.0's, as im.emul13 maps them and the
+' release i.ED calls them: 1902 -> 94 (yes/no, default no), 1063 -> 33
+' (open e.data), 1811 -> 300 (main prompt), 1034 -> im=7:gosub 445 and
+' 1038 -> im=8:gosub 445 (sub.misc: take the handle in an$ out of u.index,
+' or add it); and 546 (not in the release im) -> im=10:gosub 445 (find it)
 ' TODO: add weedinfo routines from 2.0's +.ED
 
 ' wine c64list4_04.exe i_ED-pina-mod.lbl -d64:test.d64::I.ed -ovr -verbose
@@ -135,7 +140,7 @@
 ' show new date:
 	gosub {:_934}
 {:_932}
-	&"{f6}Change time?: ":gosub 1902:if a=. then return
+	&"{f6}Change time?: ":gosub 94:if a=. then return
 {:_936}
 	&"{f6}Enter time in this format:{f6:2}Example:  9:20 AM--920A{f6}"
 {:_938}
@@ -199,14 +204,14 @@
 	if rr then:&"{f6}{lt. red}User count modified, reboot required"
 
 	&"{f6:2}{cyan}Enter handle or ID# of user to edit.{f6:2}"
-	p$="User Edit":gosub {:im.prompt}:if an$="" then return
+	p$="User Edit"+"":gosub {:im.prompt}:if an$="" then return
 ' look up user:
 {:got_param}
 	gosub {:sub.str_to_int}:x=a:if x<=ur and x>. then {:_110}
 ' look up user
-	gosub 546:x=i:if i=. then:&"{f6}{f5}{pound}v7{f5} not found.{pound}w2":goto {:_102}
+	im=10:gosub 445:x=i:if i=. then:&"{f6}{f5}{pound}v7{f5} not found.{pound}w2":goto {:_102}
 {:_110}
-	gosub 35:gosub {im.rel_record}:for i=1 to 24:&,2,2:if asc(a$+nl$)=32 then a$=mid$(a$,2)
+	gosub 35:gosub {:im.rel_record}:for i=1 to 24:&,2,2:if asc(a$+nl$)=32 then a$=mid$(a$,2)
 ' handle copied into tt$ to check if changed
 	tt$(i)=a$:next:tt$=tt$(1):close 2
 	gosub {:sub.get_access_group_name}
@@ -296,7 +301,7 @@
 '  6 Unknown
 '  7 Unknown
 
-	if i=12 then p$="Punter        Xmodem        Copier        Relaxed Punter"
+	if i=12 then p$="Punter        Xmodem        Copier        Relaxed Punter"+""
 	if i=12 then c$="Unknown":if v>-1 and v<4 then c$=mid$(p$,(v+1)*14-13,14)
 ' 13: user flags (linefeeds, time zone)
 ' 14: Expert Mode
@@ -338,7 +343,7 @@
 ' 2) carrier drop flag may not exist yet, as with conversion from 1.2
 	an$=left$(tt$(a),11):gosub {:sub.time_date_edit}:if c%=. then {:header}
 	&"Carrier drop flag: "+mid$("YesNo",cd%*3-2,3)
-	&", toggle?: ":gosub 1902:if a then cd%=1-cd%
+	&", toggle?: ":gosub 94:if a then cd%=1-cd%
 	tt$(op)=tt$(op)+chr$(48+cd%):goto {:header}
 
 {:computer_type}
@@ -367,7 +372,7 @@
 ' handle or access group edited:
 	tt$(a)=an$:tz=.:on-(a=1)-(a=7)*2 goto {:_148},{:_154}:goto {:header}
 {:_132}
-	on tz goto {:_102}:&"{f6}Save changes? ":gosub 1902:if a=. then {:_102}
+	on tz goto {:_102}:&"{f6}Save changes? ":gosub 94:if a=. then {:_102}
 	&"{clear}{f6}Writing to user data files..."
 	if tt$(1)<>"{up arrow}" and tt$(1)<>"RES" and tt$(1)<>tt$ then gosub {:_206} ':gosub {:sub.write_stats}:goto {:_102}
 	gosub {:sub.write_stats}:if tt$(1)="RES" and tt$<>"{up arrow}" and tt$<>"RES" then {:_166}
@@ -375,7 +380,7 @@
 {:_142}
 ' 10 - computer type:
 	&"{f6}":for t=1 to 9:&"{f6}{pound}!t) "+co$(t):next
-	w$=tt$(10):p$="Computer Type":&,1,32:gosub {:sub.str_to_int}:if tr%<1 then return
+	w$=tt$(10):p$="Computer Type"+"":&,1,32:gosub {:sub.str_to_int}:if tr%<1 then return
 	on -(a<1 or a>9) goto {:_142}:tt$(10)=str$(a):tz=.:return
 
 {nice:10}
@@ -383,7 +388,7 @@
 ' FIXME: get protos from s.m.protos: gosub 1666
 ' 12 - transfer protocol:
 	&"{f6}1) Punter{f6}2) Xmodem{f6}3) Copier{f6}4) Relaxed Punter{f6:2}"
-	w$=tt$(12):p$="Protocol":&,1,32:gosub {:sub.str_to_int}:if tr%<1 then return
+	w$=tt$(12):p$="Protocol"+"":&,1,32:gosub {:sub.str_to_int}:if tr%<1 then return
 	on -(a<1 or a>4) goto {:sub.xfer_proto}:tt$(12)=str$(a):tz=.:return
 
 {nice:10}
@@ -392,7 +397,7 @@
 
 {:_148}
 ' deleted (^) or REServed users:
-	on -(an$="{f8}")-(an$="RES")*2 goto {:_160},{:res_pw}:g=x:gosub 546:x=g
+	on -(an$="{f8}")-(an$="RES")*2 goto {:_160},{:res_pw}:g=x:im=10:gosub 445:x=g
 ' FIXME: always reports used by DE23 - 546 above destroys i and a%
 	if i then:&"{f6:2}Handle already used by {pound}vn{pound}!i{pound}w2":tt$(1)=tt$
 	goto {:header}
@@ -408,16 +413,19 @@
 {:_160}
 ' 94 calls "Are You Sure?: [No]" routine:
 	b$=tt$:&"{f6:2}Delete {f5}{pound}$b{f5}{f6}":gosub 94:if a=. then {:_102}
-	an$=tt$:gosub 1034
+	an$=tt$:im=7:gosub 445
 	tt$(1)="{up arrow}":tt$(2)="d":for i=3 to 24:tt$(i)="0":next:gosub {:sub.write_stats}
 ' 1063: open e.data, adjust next available user account (L1):
 	on -(x>l1) goto {:_166}:&"(Updating next available user account)"
-	l1=x:x=31:gosub 1063:gosub 1:print# 2,l1:close 2
+	l1=x:x=31:gosub 33:gosub 1:print# 2,l1:close 2
 {:_166}
 ' if user email exists, decrease current total # of emails in BAR stats:
 	a$="r":gosub 32:close 2:if e%=. then gosub 30:i=-1:x=25:gosub 16:close 2
 ' scratch forced mail, regular mail:
-	dr=2:b$=left$(tt$,13):a$="f."+b$:gosub 19:a$="m."+b$:gosub 19:goto {:_102}
+' 11/10/2026: mail (m.) and waiting-mail (f.) file names keep 14 characters of the
+' handle (a 16-character file name), as im line 32 and i/lo.on 4178 do; some
+' modules kept 13, so a 14+ character handle's mail went to another file
+	dr=2:b$=left$(tt$,14):a$="f."+b$:gosub 19:a$="m."+b$:gosub 19:goto {:_102}
 {:res_pw}
 ' this is for creating a REServed user's pw:
 ' inform of default password:
@@ -431,7 +439,7 @@
 	w$=tt$(2)
 {:sub.change_pw}
 ' if input <> Return or original text, then modify it, set tz=0
-	p$="Password":&,1,32:if an$<>"" or an$<>w$ then tt$(2)=an$:tz=.
+	p$="Password"+"":&,1,32:if an$<>"" or an$<>w$ then tt$(2)=an$:tz=.
 	return
 
 {:sub.show_access_flags}
@@ -446,7 +454,7 @@
 	b$=mid$("YesNo",(1-a)*3+1,3)
 {:_186}
 	&"{pound}#2{pound}# {pound}%a) {pound}$c{pound}{back arrow}21: {pound}$b{f6}":next:gosub {:sub.change_prompt}
-	i=a:on -(tr%<1) goto 1811:if a<1 or a>20 then return
+	i=a:on -(tr%<1) goto 300:if a<1 or a>20 then return
 ' credit ratio:
 '	if a=2 then b$=mid$(tt$(23),2,1)+"/1":goto {:edit_access_flags}
 ' max editor lines=multiple of 10:
@@ -458,7 +466,7 @@
 	tt$(23)=left$(tt$(23),a-1)+b$+mid$(tt$(23),a+1)
 {:edit_access_flags}
 ' TODO: change to yes/no for most options?
-	&"{f6}":p$=ed$(i+23):w$=b$:&,1,32:on -(tr%<1)-2*(an$="") goto 1811,{:edit_access_flags}
+	&"{f6}":p$=ed$(i+23):w$=b$:&,1,32:on -(tr%<1)-2*(an$="") goto 300,{:edit_access_flags}
 '	b$=left$(an$,1):on-(a<>6)goto {:_196}:b$=mid$(str$(int(val(an$)/10)-1),2,1)
 	b$=left$(an$,1):if a<>6 then b$=mid$(str$(int(val(an$)/10)-1),2,1)
 	goto {:_196}
@@ -479,25 +487,25 @@
 	if b$="0" then b$="No"
 {:_3212}
 	a%=i:c$=dt$(i+23):&"{pound}#2{pound}# {pound}%a) {pound}$c{pound}{back arrow}20: {pound}$b{f6}"
-{:3214}
+{:_3214}
 	next:gosub {:sub.change_prompt}:a=val(an$):if tr%<1 or a<1 or a>20 then return
-	on -(a=16 or a=17 or a=20)-2*(a=18) goto {:3232},{:3236}
+	on -(a=16 or a=17 or a=20)-2*(a=18) goto {:_3232},{:_3236}
 	if a=19 then:&"Flag 18 is two bytes. Cannot edit.{f6}":goto {:_3196}
-	on-(a=2 or a=6)goto {:3222}:b$=mid$(str$(1-val(mid$(q$,a,1))),2):goto {:3230}
-{:3222}
+	on-(a=2 or a=6)goto {:_3222}:b$=mid$(str$(1-val(mid$(q$,a,1))),2):goto {:_3230}
+{:_3222}
 ' credit ratio
 	if a=2 then b$=mid$(q$,2,1)+"/1"
 ' editor lines
 	if a=6 then b$=mid$(str$((val(mid$(q$,6,1))+1)*10),2)
 	p$=dt$(a):w$=b$:&,1,32:if an$="" then {:_3196}
 	b$=left$(an$,1):if a=6 then b$=mid$(str$(int(val(an$)/10)-1),2,1)
-{:3230}
+{:_3230}
 	q$=left$(q$,a-1)+b$+mid$(q$,a+1):&"{f6}":goto {:_3196}
-{:3232}
+{:_3232}
 ' edit 1 char flag
 '	p$=dt$(a):b$=mid$(q$,a,1):w$=b$:poke 53252,1:pl=1:&,1,32:if an$<>""then b$=an$
-	poke 53252,1:gosub {:sub.edit_flag}:goto {:3230}
-{:3236}
+	poke 53252,1:gosub {:sub.edit_flag}:goto {:_3230}
+{:_3236}
 ' edit 2 char flag
 '	p$=dt$(a):b$=mid$(q$,a,2):w$=b$:poke 53252,2:pl=1:&,1,32:if an$<>""then b$=an$
 	poke 53252,2:gosub {:sub.edit_flag}:if len(b$)=1 then b$="0"+b$
@@ -510,11 +518,11 @@
 {:_206}
 ' handle change: rename forced mail and regular mail files:
 	dr=2:gosub 3:a$="f.":for i=1 to 2
-	print# 15,"r"dr$a$left$(tt$(1),13)"="a$left$(tt$,13):a$="m.":next
+	print# 15,"r"dr$a$left$(tt$(1),14)"="a$left$(tt$,14):a$="m.":next
 ' check error channel, TODO: delete old handle an$ from alphabetical user index:
-	gosub 5:an$=tt$:kk=id:id=x:gosub 1034:an$=tt$(1)
+	gosub 5:an$=tt$:kk=id:id=x:im=7:gosub 445:an$=tt$(1)
 ' TODO: insert new handle into alphabetical user index:
-	on -(an$<>"{f8}"and an$<>"RES") gosub 1038:id=kk:return
+	im=8:on -(an$<>"{f8}"and an$<>"RES") gosub 445:id=kk:return
 
 {nice:10}
 {:sub.show_user_flags}
@@ -526,7 +534,10 @@
 {:sub.edit_tz}
 	an$=mid$(tt$(44),6):&,27,1:dim bb$(50)
 	dr=1:a$="s.timezones,s,r":gosub 4:n=.:if e% then:&:goto {:tz_done}
-	&,2,2:if a$<>"{up arrow}" then n=n+1:tt$(n)=a$:if st=. then {:60020}
+' 10/14/2026: read the next time zone: this went to 60020, sub.info's line
+' in the version it was copied from (60086 in the release), not a line here
+{:tz_read}
+	&,2,2:if a$<>"{up arrow}" then n=n+1:tt$(n)=a$:if st=. then {:tz_read}
 	close 2:&"{f6}Select User's Time Zone:{f6:2}"
 {:tz_list}
 	for i=1 to n:b$=left$(tt$(i),3):c$=mid$(tt$(i),8):a%=i:&"{pound}%a) ({pound}$b) {pound}$c{f6}":next

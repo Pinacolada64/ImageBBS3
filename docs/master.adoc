@@ -17,6 +17,9 @@ include::preface.adoc[]
 include::whats-new.adoc[]
 
 [preface]
+include::changes-31.adoc[]
+
+[preface]
 include::typography.adoc[]
 
 include::03-supported-hardware.adoc[]
@@ -29,13 +32,25 @@ include::convert-20.adoc[]
 
 include::boot-up.adoc[]
 
+include::new-features.adoc[]
+
 include::lightbar.adoc[]
 
 include::modules.adoc[]
+
+include::general-files.adoc[]
 
 include::command-stacking.adoc[]
 
 include::22-text-editor.adoc[]
 
+include::netmail.adoc[]
+
 [appendix]
 include::appendix-lightbar-quick-reference.adoc[]
+
+[appendix]
+include::im-configuration.adoc[]
+
+[appendix]
+include::appendix-data-files.adoc[]

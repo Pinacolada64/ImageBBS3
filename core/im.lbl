@@ -3,6 +3,9 @@
 
 ' C64List4_04.exe im.prg -lbl -crunch -keycase -varcase -ovr -alpha:alt
 
+' 10/13/2026: {alpha:alt} was missing (only the comment above named it), so
+' every capital in a string built as $41-$5a and showed in lower case
+{alpha:alt}
 {step:2}
 {assign: 4000= 4000}
 {assign:60000=60000}
@@ -59,7 +62,9 @@
 ' {:25}
 ' 	return
 {:28}
-	cm$=a$:gosub {:9}:dr=5:gosub {:3}:if "++ "+a$=ml$ then e%=.:return
+' 10/12/2026: cm$=a$+"", a copy: cm$=a$ pointed into the calling module's
+' text (e.g. a$="menu2"), which shows as junk in e.errlog once it's replaced
+	cm$=a$+"":gosub {:9}:dr=5:gosub {:3}:if "++ "+a$=ml$ then e%=.:return
 {:29}
 	ml$="++ "+a$:a$=dr$+ml$:&,7,dv%,2:goto {:5}
 {:30}
@@ -156,7 +161,12 @@
 	a$="sub."+a$:p2$=a$+"":new 60000
 {:79}
 ' 6/23/2021: remove gosub 20, "L:", add error check (goto 5)
-	cm$=a$:gosub {:9}:gosub {:2}:load dr$+a$,dv%:goto {:5}
+'	cm$=a$:gosub {:9}:gosub {:2}:load dr$+a$,dv%:goto {:5}
+' 10/14/2026: no goto 5 (return, as the release does): 5 reads channel 15,
+' which gosub 2 doesn't open, so loading a module could stop with ?file not
+' open error. Opening it here (gosub 3) would make the drive close every
+' file the caller has open on it
+	cm$=a$:gosub {:9}:gosub {:2}:load dr$+a$,dv%:return
 {:80}
 	a$=z$:z$=mid$(p1$,3):gosub {:72}:a$=z$:dr=5:on -(lc<>1) goto {:77}:return
 {:82}
@@ -196,6 +206,11 @@
 ' FIXME: compare to master im, possibly revert this block of changes, I didn't know what I was doing
 {:100}
 ' moved 'p2$="sub."+a$' to 110
+'	gosub {:110}:is=is+1:im$(is)=im$
+' 10/13/2026: check the DOS error status after loading (gosub 5), as line 79 does
+'	gosub {:110}:gosub {:5}:is=is+1:im$(is)=im$
+' 10/14/2026: no gosub 5 after all, for the same reason as line 79: channel 15
+' may not be open (?file not open error)
 	gosub {:110}:is=is+1:im$(is)=im$
 {:102}
 ' moved 'p2$="sub."+a$' to 110
@@ -305,7 +320,12 @@
 	&,15,2:return
 {:300}
 ' FIXME: much of these two lines repeats, combine somehow?
-	&,28,1:&,52,$30,3:on a% gosub {:309}:mm=.:a$="main":goto {:70}
+' 10/14/2026: back to GF if pf is set, as the release does: "Subdirectory level
+' is remembered and returned to after executing a module"; this went to main
+'	&,28,1:&,52,$30,3:on a% gosub {:309}:mm=.:a$="main":goto {:70}
+	&,28,1:&,52,$30,3:on a% gosub {:309}:mm=.:if pf then a$="GF":goto {:70}
+{:301}
+	a$="main":goto {:70}
 {:302}
 	&,28,1:&,52,$30,3:on a% gosub {:309}:mm=.:a$="lo":goto {:70}
 {:304}
@@ -472,6 +492,9 @@
 	im=1:goto {:439}
 {:528}
 	im=1:goto {:438}
+' 10/14/2026: 529 put back, as in the release (BA calls it): sub.bar, im=3
+{:529}
+	im=3:goto {:439}
 {:533}
 	im=13:goto {:445}
 {:534}
@@ -591,15 +614,26 @@
 	dim tt$(254),dv%(36),dr%(36),co$(9),hs$(10),bf(6),st(38),im$(5),pf$(10)
 ' NOTE: these unused ECS command arrays take 1574 bytes, "im-cuts" mod removes them
 '	dim ec%(19,24),es%(3,49),ei%(50)
+' 10/13/2026: number the boot code in steps of 1, as the release does: in
+' steps of 2 its lines ran into the labels 3090, 3128, 3158, 3404, 3410 and
+' 3414, and im didn't build. No label moves (i/su.config calls 3300, 3404, 3414)
+{step:1}
 {number:3072}
 	restore:for i=1 to 9:read a$:co$(i)=a$+"":next
 ' bd$=boot drive?
 	dv%=peek(828):z%=dv%:dr$="0"+":":bd$=dr$:sr=2:pr=-1:f3=1:sys 49155:&,53
-	d1$="2"+"2405218146":am$=d1$:an$=d1$:&,15:&,69,1,1,"im Revision: "+an$+"M",3
+'	d1$="2"+"2405218146":am$=d1$:an$=d1$:&,15:&,69,1,1,"im Revision: "+an$+"M",3
+' 10/13/2026: im revision date: Tue Oct 13, 2026 7:05 PM
+'	d1$="3"+"2610138705":am$=d1$:an$=d1$:&,15:&,69,1,1,"im Revision: "+an$+"M",3
+' 10/14/2026: im revision date: Wed Oct 14, 2026 12:08 PM (92: 12 PM)
+	d1$="4"+"2610149208":am$=d1$:an$=d1$:&,15:&,69,1,1,"im Revision: "+an$+"M",3
 ' not needed anymore, 12/2020 ML fixes Y2K display
 '	poke $16ec,$32:poke $16ed,$30
 	a$="NTSC":if peek(678) then a$="PAL"
 	gosub {:3400}:z3$=a$+" System Detected.":gosub {:3404}
+' 10/13/2026: label 3080, as in the release: i/su.config goes here when it
+' can't write bd.data
+{:3080}
 	close 15:open 15,dv%,15:&,18,.:poke 53248,1
 {:3084}
 	dv%=z%:z3$="Reading Drive Configuration...":gosub {:3404}:close 2:close 15:open 15,dv%,15
@@ -618,8 +652,10 @@
 	z3$="Reading System Info...":gosub {:3404}
 	gosub {:35}:if e% then close2:gosub {:3250}:goto {:3102}
 	x=1:gosub {:1}:&,2,2:bs$=a$:close2
-	im=.:gosub {:441}:uh=a%:z2$=left$(z2$,22)+"  ("+mid$(str$(a%),2)+" Users)":b$=z2$
-	&"{home}{f6:4}{gray3}{rvrs on}{right:3}{pound}$b{f6}"
+' 10/15/2026: add the user count to the line showing (z2$ starts with a space
+' now, so 23, not 22), and redraw it in place (3405), as the frame is drawn now
+	im=.:gosub {:441}:uh=a%:z2$=left$(left$(z2$,23)+"  ("+mid$(str$(a%),2)+" Users)"+s$,36)
+	gosub {:3405}
 	dr=3:gosub {:3}:z3$="Loading Preset Definitions...":gosub {:3414}:gosub {:3404}
 	&"{lt. blue}{f6}ECS Defs: ":a$=dr$+"e.ecs.main":&,42,4:gosub {:5}:&"{cyan}Done.{f6}"
 	&"{lt. blue}Print Mode Defs: ":a$=dr$+"e.printmodes":&,7,dv%,7:gosub {:5}:&"{cyan}Done.{f6}"
@@ -655,10 +691,17 @@
 	x=48:gosub {:1}:&,2,2:c1$="{clear}{f6}{$07}"+a$+"{f6:2}":x=49:gosub {:1}:&,2,2:c2$="{f6:2}"+a$+"{f6:2}"
 	x=51:gosub {:1}:&,2,2:cc$=a$
 	x=58:gosub {:1}:&,2,2:nc=val(a$)
-	if y%>4 then gosub {:3348}:gosub {:3170}:goto {:3158}
+' 10/14/2026: set the clock with sub.clocks, im=10: the method saved in
+' e.data record 37 (y%), quietly. It knows every clock (CMD, Lt. Kernal,
+' DS12C887, Ultimate, TeensyROM); this only knew CMD and Lt. Kernal, and
+' ignored the newer ones, stored as "4,...". Manual (y%=0) doesn't load it
+'	if y%>4 then gosub {:3348}:gosub {:3170}:goto {:3158}
 ' 3160: clock set method <in larry's im>:
-	on y% gosub {:3348},{:3358},{:3366}:gosub {:3170}
-; FIXME: line # off by two; should be
+'	on y% gosub {:3348},{:3358},{:3366}:gosub {:3170}
+' 10/15/2026: "Clock Set." on the same line, as the user count is above: change
+' z2$ and redraw it (3405), not scroll a second line in (3404)
+	if y% then z3$="Setting Clock...":gosub {:3404}:im=10:a$="clocks":gosub {:74}:if e%=. then z2$=left$(" "+z3$+" Clock Set."+s$,36):gosub {:3405}
+' FIXME: line # off by two; should be
 {:3158}
 	poke 970,.:poke 971,23:mp$=" ...More? (Y/n) "+"":im=5:gosub {:447}:gosub {:3250}
 	gosub {:30}:forx=1to38:gosub {:1}:&,2,2:st(x)=val(a$):next:close2
@@ -666,16 +709,8 @@
 	close2:gosub {:3186}:&,37
 	a$=z$:t1=mn%:an$=z$:&,15:d2$=an$+"M":for i=54272 to i+24:poke i,.:next
 	f1=3:&,27,1:goto {:302}
-{:3170}
-	a=val(left$(z$,1)):gosub {:3184}:poke 52935,a
-	a=val(mid$(z$,2,2)):gosub {:3184}:poke 52938,a
-	a=val(mid$(z$,4,2)):gosub {:3184}:poke 52936,a
-	a=val(mid$(z$,6,2)):gosub {:3184}:poke 52937,a
-	b=val(mid$(z$,8,2))
-	c=val(mid$(z$,10,2))
-	&,62,b,c:b=b+80*((b=92)-(b=12))+12*((b=93)or(b=13)):&,58,b,.:return
-{:3184}
-	a=16*int(a/10)+a-int(a/10)*10:return
+' 10/14/2026: 3170-3184 (set the BBS clock from z$) removed: sub.clocks
+' does it now
 {:3186}
 	forq=.to6:bf(q)=-1:next
 	z3$="Reading Blocks Free...":gosub {:3404}:forq=1to6:dr=q:gosub {:61}
@@ -692,7 +727,7 @@
 
 	read b$:&"{f6}{rvrs off}{pound}{back arrow}05{lt. blue}"+left$(b$+" Disk...............",20)+": "+str$(a):next:q=.:return
 {:3200}
-	&,27,1:z1$="Insert All System Disks In Correct ":z2$="      Drives, And Press RETURN     "
+	&,27,1:z1$=" Insert All System Disks In Correct ":z2$="      Drives, And Press RETURN      "
 	&"{home}{f6:7}{green}OR: {lt. green}Press {yellow}({white}1{yellow}) {lt. green}to Configure a New BBS{f6}"
 	&"{pound}{back arrow}10{yellow}({white}2{yellow}) {lt. green}to Convert from Image 1.2{f6}"
 	&"{pound}{back arrow}10{yellow}({white}3{yellow}) {lt. green}to Convert from Image 2.0{f6}{pound}{back arrow}10{yellow}({white}4{yellow}) {lt. green}to Reset C64{f6:3}"
@@ -726,44 +761,40 @@
 	a$=" LOG START: "+d6$+"{f6} {pound}q0{yellow}{pound}o{$c0}{pound}o{$c0}{f6}":gosub {:51}
 	gosub {:33}:x=44:gosub {:1}:print#2,d6$:close2
 	gosub {:30}:forx=12to22:st(x)=.:gosub {:17}:next:return
-{:3348}
-	z3$="Setting Clock by CMD Device...":gosub {:3404}:close15:open15,y%,15:print#15,"t-ra":&,2,15
-	z$=left$(a$,2):a=-(z$="su")-2*(z$="mo")-3*(z$="tu")-4*(z$="we")-5*(z$="th")
-	a=a-6*(z$="fr")-7*(z$="sa"):z$=mid$(str$(a),2,1)+mid$(a$,12,2)+mid$(a$,6,2)
-	a=-80*(mid$(a$,24,1)="p")+val(mid$(a$,15,2))
-	z$=z$+mid$(a$,9,2)+right$("0"+mid$(str$(a),2),2)+mid$(a$,18,2):poke 1010,1:return
-{:3358}
-	gosub {:3364}:sys 49155:goto {:3362}
-' 1010: timeflag: 1=time set
-	gosub {:33}:x=35:gosub {:1}:&,2,2:d1$=a$:close 2:poke 1010,1:return
-{:3362}
-' read LtK clock:
-	z$="":for a=49159 to 49169:z$=z$+chr$(peek(a)):next:poke 1010,1:return
-{:3364}
-	z$="Setting Clock by Lt.Kernal...":gosub {:3404}:dr=5:gosub {:4}:a$=dr$+"swr.ml":&,7,dv%,2:return
-{:3366}
-	gosub {:3364}:sys49152:sys49155:goto {:3362}
-{:3400}
-' TODO: overhaul this, see "/core/tests/test frame.lbl"
-	z1$="":z2$="":&"{home}{f6:2} {gray2}{$b0}{$c0:36}{$ae}{f6}"
-	&" {gray2}{$dd}{gray3}{rvrs on}                                    {rvrs off}{gray2}{$dd}{f6}"
-	&" {gray2}{$dd}{gray3}{rvrs on}                                    {rvrs off}{gray2}{$dd}{f6}"
-	&" {gray2}{$ad}{$c0:36}{$bd}{f6}":return
-{:3404}
-	z1$=z2$:z2$=z3$:fori=1to(34-len(z2$)):z2$=z2$+" ":next
-	b$=z1$:&"{home}{f6:3}{right:3}{gray3}{rvrs on}{pound}$b":b$=z2$:&"{f6}{right:3}{gray3}{rvrs on}{pound}$b":&"{f6:2}":return
-{:3408}
-	c$="{yellow}{gray3}":i=i+1:if i>2 then i=1
-	b$=mid$(c$,i,1)+"{rvrs on} "+z1$:&"{home}{f6:3}{right:2}{pound}$b":b$=mid$(c$,i,1)+"{rvrs on} "+z2$:&"{f6}{right:2}{pound}$b"
-{:3410}
-	getan$:z=z+1:if an$<>""then z2$="":z=.:goto {:3400}
-	if z=20then z=.:goto {:3408}
-	goto {:3410}
-' NOTE: Immutable line number, called from i/su.config
-{:3414}
-	&"{home}{f6:6}":fori=1to17:&"{pound}{back arrow}38 {f6}":next:&"{home}{f6:6}":return
-'	for i=8 to 24:&,70,.,i:&"{pound}{back arrow}39":next:&,70,.,5:return
+' 10/14/2026: 3348-3366 (read a CMD or Lt. Kernal clock) removed:
+' sub.clocks does it now
 
+{:3400}
+' 10/15/2026: the boot frame, from core/tests/i.test frame.lbl: drawn with &,70
+' and &,69, and flashed by the jiffy clock (ti), half a second even on a SuperCPU,
+' instead of a count. 3400: draw it; 3404: scroll z3$ in; 3408: flash z1$ and z2$
+' until a key, returned in an$ (any key: the caller checks it); 3414: clear the
+' lines under it. Uses z (the text color, $8f gray or $87 yellow), i, and s$
+	s$="{space:36}":z1$="":z2$="":&,70,1,2:&"{gray2}{$b0}"+mid$(ak$,2,36)+"{$ae}"
+	for i=3 to 4:&,70,1,i:&"{gray2}{$dd}{gray3}{rvrs on}{pound}$s{rvrs off}{gray2}{$dd}":next
+	&,70,1,5:&"{gray2}{$ad}"+mid$(ak$,2,36)+"{$bd}":return
+{:3404}
+	z1$=z2$:z=$8f:z2$=left$(" "+z3$+s$,36)
+{:3405}
+' 10/15/2026: then the cursor to row 6, column 0, as the old 3404 left it ({f6:2}):
+' what's printed after a message starts there
+	&,69,2,3,z1$,z:&,69,2,4,z2$,z:&,70,.,6:return
+{:3408}
+	z=$8f:gosub {:3405}
+{:3409}
+	i=ti+30
+{:3410}
+' sgn(): with two keys waiting, "on peek(198)" wouldn't jump. "ti>i-31" ends the
+' wait if the jiffy clock wraps at midnight
+	on sgn(peek(198)) goto {:3412}:if ti<i and ti>i-31 then {:3410}
+	z=278-z:gosub {:3405}:goto {:3409}
+{:3412}
+	get an$:z=$8f:z1$="":z2$="":goto {:3405}
+{:3414}
+	for i=6 to 23:&,70,.,i:&"{pound}{back arrow}38":next:&,70,.,6:return
+
+' 10/13/2026: back to steps of 2 (see 3072)
+{step:2}
 {:3500}
 	data"Commodore 64","Commodore 128","Amiga","Apple/Comp."
 	data"IBM/Comp.","Macintosh","Atari/ST","Tandy Series","Other Type"
@@ -811,13 +842,20 @@
 ' FIXME: 6/23/2021
 ' &,52,4,3 (Console login); &,52,58,3 (Carrier detect)
 '	if ac%<>16 then:&,52,4,3:on a% goto {:4050}:if (peek(2033) and 1)=. then {:4050}
-	if ac%<>16 then:&,52,4,3:a=a%:&,52,58,3:if a+a%=1 then {:4050}
+'	if ac%<>16 then:&,52,4,3:a=a%:&,52,58,3:if a+a%=1 then {:4050}
+' 10/14/2026: back to the release's line. Flag 58 is the Invert DCD setting,
+' not carrier detect; peek(2033) and 1 is the "carrier lost" latch (carrst),
+' which already follows Invert DCD. So: Loc, or a remote caller still
+' connected -> 4050 (error mail, recover); carrier lost -> log off (4046)
+	if ac%<>16 then:&,52,4,3:on a% goto {:4050}:if (peek(2033) and 1)=. then {:4050}
 	f1=2:goto {:302}
 	a$="FATAL ERROR!!":gosub {:51}:sys 64789:print"{clear}{switchdisable}{white}{lowercase}{down:2}"a$:end
 {:4050}
 ' TODO: Loc mode check just completed, 4050 not called anywhere else, so remove
-'	&,52,4,3:if a%=1 or i% or id=1 then {:4068}
-	if i% or id=1 then {:4068}
+'	if i% or id=1 then {:4068}
+' 10/14/2026: the Loc check is back: 4044 comes here for Loc or for a remote
+' caller still connected, and only the remote one gets the error mail
+	&,52,4,3:if a%=1 or i% or id=1 then {:4068}
 	gosub {:4092}:kk=.:a$="s.errmail,s,r":dr=1:gosub {:4}:if e% then close 2:goto {:4068}
 {:4054}
 	kk=kk+1:&,2,2:s=(64andst):tt$(kk)=a$:if s=. then {:4054}

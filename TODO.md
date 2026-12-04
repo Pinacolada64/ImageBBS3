@@ -1,12 +1,14 @@
 # TODO list
 
-- Improve loading time of sub.* modules at startup. The normal call to load a sub.* file pushes the file on a "module stack," and when the newly-loaded sub.* file is done, it is popped off the stack, reloading the sub.* file previously in RAM. In the case of a few sub.* files, I don't think it is necessary to reload the previous file. I think by changing the line used (`im 110` is looking like the best candiate for testing) it will improve startup performance.
+- Improve loading time of sub.* modules at startup. The normal call to load a sub.* file pushes the file on a "module stack," and when the newly-loaded sub.* file is done, it is popped off the stack, reloading the sub.* file previously in RAM, but only when one sub.* file has loaded another: at startup nothing is reloaded that way, so `im 110` wouldn't help there. The one module loaded twice at startup was `sub.modem` (`sub.info` replaced it in memory); `i/lo.idle` now calls `sub.info` first (10/13/2026). See "Speed" below for what's left.
 
 - Move RTC read/set methods in `sub.clocks` or some such similarly-named module. Add a i.IM/RTC module that uses this. I could add a method for reading/setting via the Dallas Semiconductor RTC which is emulated in VICE.
   - [x] `core/sub.clocks.lbl`, including the DS12C887 (see the follow-ups below)
   - [ ] the i.IM/RTC module
 
 - fix directory sorting in i/MM.ud-sort (if the directory uses structs)
+- `tools/detok.sh`: a module that jumps into its loader's lines (an `i/` sub-module into `i.SB`'s 3000s, as `i/MM.sb-post` does) can't be imported: `3_0-preface.lbl` names only `im`'s lines, so C64List writes the others back as `[3010]` and the rebuild check fails. Write those as `{$33}nnn` (the first digit as a raw byte, which C64List leaves alone), as `core/i_MM.sb-post.lbl` was imported by hand (11/10/2026) and as Image-128's modules do
+
 
 - move copies of file reader/directory functions in i.SF, i.CP.v3.1, who knows where else, into `sub.sysdos`
 
@@ -108,7 +110,7 @@ included below.
 - [ ] Access group 9 is named "Group 10" (the loop variable + 1): it should
   be "Sysop" (code FIXME).
 - [ ] Keep the copyright year in one place (code TODOs; "(c) 2019 NISSA BBS
-  Software" around line 4266).
+  Software" [which is redundant] around line 4266).
 - [ ] Remove the old CMD/Lt. Kernal clock code (after `TODO: move "get time
   from cmd device" to sub.clocks`).
 - [ ] **The sysop's screen height is wrong after setup:** on the first login
@@ -125,23 +127,69 @@ included below.
 - [ ] Log the setup messages to `e.log` (code TODO).
 - [ ] Clear whole screen lines: can `&,69,0,<line>,"{40 spaces}"` do it? The
   screen line link needs clearing too.
+- [ ] AutoMaint: Log more actions to disk, capture elapsed time of tasks using mn%
 
-### 8. Image 128
+sub.display:
+
+- [ ] 'PRIME' display should be in column 39, not 26, IMHO.
+- [ ] Trim e-mail address to 20 characters so it doesn't overflow its place in the screen mask.
+
+### 8. Random Fixes
+
+IM/lightbar:
+
+- [ ] "NN" (typo of "N", "next page") quits unceremoniously.
+- [ ] If lightbar defaults have *changed*, apply checkmarks to lightbar after saving them.
+Applying Left "Alt" and not seeing the last 10 callers color change after quitting is frustrating.
+
+- [ ] Right "Trb": checked: enable border color changes on errors. unchecked: don't.
+- [ ] i.lo.im loads a *copy* of IM, when it could (probably) load i.IM instead. Waste of disk space.
+
+### 9. Image 128
 
 - [ ] Keep the bus scan and the `$`/`@` handling in `sub.*` modules, not in
   `i/su.config`, so a 128 version can share them.
 
 ## `sub.clocks` follow-ups
 
-- [ ] **`Trc` right** ("Time: Reset Clock"), run every few hours by the
-  default alarm trigger `At1`, re-reads the CMD RTC itself. Find where that's
-  done and have it call `sub.clocks` (`im=0`: the method saved in `e.data`
-  record 37) instead, so it works with every clock method.
-- [ ] **`im` at boot:** set the clock with `sub.clocks` (`im=0`) instead of
-  lines 3155-3156 and 3348-3366 (needs `core/im.lbl` to build first).
-- [ ] **`i.IM` K (Set Time):** use `sub.clocks` (`im=1` manual, or "set from
-  clock now").
-- [ ] Remove the old CMD/Lt. Kernal clock code in `i/su.config` and `im`.
+- [x] **`Trc` right** ("Time: Reset Clock"), run every few hours by the
+  default alarm trigger `At1`: `i/lo.idle` 4500 re-read only a CMD device's
+  clock itself. It calls `sub.clocks` `im=10` now (the method saved in
+  `e.data` record 37, quietly, and nothing for manual) (10/14/2026).
+- [x] **`im` at boot:** sets the clock with `sub.clocks` (`im=10`, the method
+  in record 37, quietly; manual doesn't load it), instead of lines 3155-3156,
+  3170-3184 and 3348-3366, which only knew CMD and Lt. Kernal (10/14/2026).
+- [x] **`i.IM` K (Set Time):** a menu using `sub.clocks`: set the clock with
+  the saved method (`im=0`), set it by hand (`im=1`; unanswered for 5
+  minutes, it gives up and leaves the clock alone), or choose another method
+  (`im=8`). The idle screen's 1) Set Time (`i/lo.misc`) uses the saved method
+  (10/13/2026).
+- [ ] **Writing hardware clocks:** `sub.clocks` `im=9` writes the BBS time to
+  a CMD device (`T-WD`), a DS12C887 or an Ultimate (`SET_TIME` `$27`, also
+  `im=16` on its own) (11/17/2026); try the CMD and Ultimate ones on real
+  hardware (VICE has neither). The Lt. Kernal can't be written yet (its
+  command is unknown here). The TeensyROM can't be written from the BBS
+  (11/17/2026, from its firmware source): its TR BASIC I/O handler, the one
+  active while the BBS runs, only reads the RTC (`TISet`, `$0c`). Its RTC
+  (kept in UTC; the TR's time zone setting, half hours and no DST, applied on
+  reading) is set by NTP ("Sync RTC" in the TR menu), by hand on the TR
+  menu's Time/RTC settings page, or from a PC with the remote command
+  `SetRTCToken` (`$6474`, after FW 0.9), which the TR refuses unless its
+  menu is running. A write method needs a set-time command in TR BASIC.
+- [ ] Remove the old CMD/Lt. Kernal clock code in `i/su.config` (`im`'s is gone).
+- [ ] `IM` N) Base Editors (`i.SM`, Larry's fixed copy from `fixes 231231.d81`):
+  remove H) Set Time Dv # and I) Set CMD Clock (`i/SM.cmdclock`); K) Set
+  Time covers them now (10/14/2026: not in the repo yet).
+- [ ] `i/GF-maint`: a new item starts on the System drive (4202); for Prg
+  and Mod items, use the Program drive (`dv%(5)`/`dr%(5)`), where `i.` and
+  `i/` modules are. (An item on the wrong drive fails with error 29 at `im`
+  line 79.)
+- [ ] `i.GF` 3570: the header works the short title out from the library's
+  name each time, overwriting the Name set in Maintenance's Z) Misc Info.
+- [ ] `docs/changes-31.adoc`: add the GF and `sub.local` fixes; check
+  `i/su.config`; then put it in both guides, with "New in 3.1" callouts.
+- [ ] Programmer's Reference, `&,62`: its example uses `im`'s old clock code
+  (3170, 3184), which is gone; use `sub.clocks`' `sub.set_bbs_clock`.
 
 ## Improving Image BBS
 
@@ -154,6 +202,19 @@ only items not already here are listed from it. Locations are
 
 ### Bugs
 
+- [ ] The release's Disk 2 (`master d2 2023-12-31.d81`, Larry's copy, the
+  one released) marks `s.main 80`'s six blocks (27/20-27/25) free in its BAM,
+  though the file uses them. On a disk copied from it, the next file to grow
+  takes them: here `u.config` took 27/20 and 27/23, so `s.main 80` (the
+  release notes) and the user file shared two blocks, on the run disk
+  (`ImageBBS3-run/data.d81`, repaired 11/02/2026: the entry removed without
+  freeing them, Larry's `s.main 80` written anew; backup
+  `data.d81.before-smain80`) and on `Ryan Sherwood/master d2 2023-12-31.d81`
+  (once used as a live disk: its `s.main 80` holds a `u.config` record,
+  personal details included, so don't pass it on as the release). For 3.1:
+  a Disk 2 with a correct BAM (a validate of a fresh copy, then
+  `diskcheck.py`), and a note for sysops running 3.0 to check theirs with
+  Image-128's `tools/diskcheck.py`.
 - [ ] `i.t`: file transfers broken ("loads screen mask, but does not transmit
   anything"); hanging up doesn't fix it (`core/i_t.lbl:12`, `:519`).
 - [ ] `im`: on an error, a `goto` lands in the middle of a `for...next` loop
@@ -196,7 +257,12 @@ only items not already here are listed from it. Locations are
 ### Dead or duplicate code
 
 - [ ] `i/lo.idle`: duplicate of 4042, orphaned code, duplicate writes
-  (`core/i_lo.idle.lbl:6`, `:22`, `:28`).
+  (`core/i_lo.idle-2022.lbl:6`, `:22`, `:28`).
+- [ ] `i/lo.idle2`: no longer used. `i/lo.idle` now draws its stats box
+  (New Messages in place of Calls/Log) when lightbar flag 55 is checked, and
+  `i.lo` always loads `i/lo.idle` (10/13/2026). Leave it off the release disk
+  and remove it from existing BBSes once the merged `i/lo.idle` has been
+  tried; it's already gone from the run disk.
 - [ ] `sub.editor`: an unreferenced line (`core/sub.editor.lbl:115`).
 - [ ] `sub.display`: code also in `i/lo.on`; remove it from there
   (`core/sub.display.lbl:166`).
@@ -208,12 +274,50 @@ only items not already here are listed from it. Locations are
 
 ### Speed
 
-- [ ] Load `sub.*` modules through `im` line 110 at boot, so the previous
-  module isn't reloaded (see the first item at the top;
-  `core/im.lbl:208`).
+- [ ] `im` line 110 (load a `sub.*` module without reloading the previous
+  one, `core/im.lbl:208`): nothing at boot needs it. `im` 102 only reloads
+  when one `sub.*` module has loaded another (`is` > 1); `sub.handles` and
+  `sub.info` at boot, and `sub.bar` from `i/lo.idle`, each run with `is`
+  going 0 > 1 > 0. The start-up reload that did happen was `sub.modem`,
+  pushed out of memory by `sub.info` in `i/lo.idle`; done 10/13/2026 by
+  calling `sub.info` first. Most of the boot time is loading about 290
+  blocks over the serial bus (`ml` 100, `im` 63, `i/lo.idle` 27, `i.lo`
+  20...); a fast loader would help most.
 - [ ] ML: swap each module in separately (`source/intro.s:24`, also in
   Image-128).
 - [ ] `&,14,2` instead of a `for...next` loop (`core/im.lbl:826`).
+- [ ] Read the lightbar help text (`s.lightdefs` into `b$()`) in
+  `i/IM.lightbar`'s lightbar editor, not in `i.IM` (`core/i.IM.lbl` 3086-3090),
+  which reads all 128 lines for every Lightbar/Alarms (H) choice, Alarms
+  included. Done in Image-128 11/02/2026: `i/IM.lightbar` 4090-4094 ("Reading
+  Lightbar Help Text...", once while `b$()` is empty), called from 4100; 3100
+  already checks `tr%`. A "Changed in 3.1" sidebar for the docs.
+- [ ] Lightbar Labels: an editor for the lightbar's 64 labels (`e.lightbar`,
+  192 screen codes, `&,7,dv%,8` into the label table), as Image-128 has
+  (11/02/2026, ff5b4c9): `i.IM` H gets D Lightbar Labels (Main Menu to E,
+  "LightBar Defs" to "Lightbar Defs"), `i/IM.lightbar` 4400-4458. Then a
+  "New in 3.1" sidebar in `docs/im-configuration.adoc` (Lightbar/Alarms) and
+  `docs/lightbar.adoc`; Image-128's SYSOP_COMMANDS.md has the text. Replaces
+  the `todo-lightbar-labels` branch's item (9c705ca: Trb to Dbg, Dsr to DSR,
+  Scp to MHz, the labels to change first).
+- [ ] The alarm editor (`i/IM.lightbar`, IM H B), as Image-128 fixed it
+  11/02/2026 (90dbbe7, 8f74146): `-` enters `--:--` (4252); option 2 goes to
+  the Off Time prompt (4244: 4248, not 4250); `--:--` padded to a time's
+  width (4004); checkmarks shown with their lightbar labels, e.g. `At1-R`,
+  read from `bartbl` (4460-4462, ef095df), in the alarm screen and the list.
+  Then drop the NOTE in `docs/lightbar.adoc`'s "Changing an Alarm".
+- [ ] Alarms by weekday: a mask in each alarm's spare byte (the checkmark's
+  high byte, which `source/irqhn.s`'s alarm loop never reads): bit 0 Sunday
+  ... bit 6 Saturday, 0 = every day (as every `e.alarms` has it now); the
+  alarm editor gets option 5, Days. As Image-128 does it (its TODO).
+- [ ] Alarms by date (day of the month, month): the alarm table runs into
+  the date buffer (`$16E0`), so a second table and file; after the weekdays.
+- [ ] Alarm resync: an alarm acts only at its exact minute, so one is missed
+  when the BBS is off then or the clock jumps over it (a hand-set clock, a
+  re-read from a clock chip, DST). After a gap (at boot, and when the clock
+  is set), set each active alarm's checkmark if now is inside its window
+  (on to off, across midnight too) and clear it otherwise; alarms with no
+  off time (`--:--`) keep acting only at their minute. As Image-128's TODO.
 - [ ] Small ML clean-ups: `source/modem.s:124`, `source/irqhn.s:607`,
   `source/struct.s:112`, `source/ecs.s:460`.
 
@@ -285,7 +389,39 @@ only items not already here are listed from it. Locations are
 These belong in Image-128 (`im 128.bas`), with the setup ideas in its
 issue #1:
 
-- [ ] BASIC 7.0: `WINDOW` (`:484`), `DCLOSE` to close files (`:279`, `:281`).
+- [ ] BASIC 7.0 has statements for things `im` does by hand; using them
+  would make the 128 version shorter and easier to read:
+  - [ ] `RECORD#lfn,record[,byte]` positions a REL file's pointer, instead
+    of sending `"p"` down the command channel (`im` line 1, which also
+    waits a tenth of a second with `&,22,1`).
+  - [ ] `DOPEN#` (with `,L`_reclen_ to create a REL file), `APPEND#` and
+    `DCLOSE#` (`:279`, `:281`); `DCLOSE` alone closes every file on a
+    drive.
+  - [ ] `DS` and `DS$`: the drive's status, without
+    `input#15,e%,e$,t%,s%` (`im` line 5).
+  - [ ] `SCRATCH`, `RENAME`, `COPY`, `CONCAT`, `HEADER`, `COLLECT` and
+    `DCLEAR`: disk commands without `print#15` (`im` line 19 scratches
+    with `print#15,"s"...`).
+  - [ ] `DO`...`LOOP` with `WHILE` or `UNTIL` (at either end), and `EXIT`:
+    loops without `goto` back to a label.
+  - [ ] `IF`...`THEN`...`ELSE`, with `BEGIN`...`BEND` for a `THEN` or
+    `ELSE` that runs over several lines.
+  - [ ] `TRAP` and `RESUME`, with `ER`, `EL` and `ERR$()`: error handling
+    in BASIC (Image has `&,37`/`&,38`, trap on/off, and its error
+    handler at line 4000).
+  - [ ] `INSTR(a$,b$[,start])`: find a string in a string, instead of a
+    `mid$()` loop.
+  - [ ] `GETKEY a$` waits for a key; `SLEEP` waits whole seconds (`&,22`
+    waits tenths, so it stays).
+  - [ ] `PRINT USING` and `PUDEF`: formatted numbers (Image's MCI
+    `{pound}#`).
+  - [ ] `WINDOW`: a text window, like Image's screen mask (`:484`).
+  - [ ] `KEY n,"..."`: function key definitions.
+  - [ ] `HEX$()` and `DEC()`: hex conversion.
+  - [ ] `POINTER(var)`: a variable's address; `SYS addr,a,x,y` and `RREG`
+    pass and read registers, as `&` calls do with _x_ and _y_.
+  - [ ] `FAST`/`SLOW`: 2 MHz, though `FAST` blanks the 40-column screen.
+  - [ ] `TRON`/`TROFF`, `RENUMBER` and `HELP`: for development.
 - [ ] Move the modem setup and other setup lines into an `i/setup 128`
   (`:348`, `:550`).
 - [ ] The RS-232 buffers (`:295`); check the `Dbg` lightbar before turning

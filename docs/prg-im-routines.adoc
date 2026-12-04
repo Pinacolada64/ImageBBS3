@@ -27,7 +27,7 @@ Layout :
 
 .im routines
 [%header]
-[cols="16m,16m,68a"]
+[cols="13m,13m,74a"]
 [frame="none"]
 [grid="rows"]
 |===
@@ -43,7 +43,7 @@ Layout :
 | gosub&#160;1001
 | Position record pointer of the currently opened REL file on LFN 2 (it calls line `10` <<line-10>> twice).
 
-There is a 1/10^th^-second delay (`&,22,1`) between positioning commands.
+There is a 1/10^th^-second delay (<<prg-ampersand-calls.adoc#amp-22-wait,`&,22,1` Wait _x_ Tenths of a Second>>) between positioning commands.
 This is to give a physical disk drive`'s read/write head (or a slower filesystem, such as on a SD card) time to move to the correct spot within the file.
 
 _Enter:_
@@ -100,7 +100,7 @@ include::includes/prg-im-return.adoc[]
 
 This routine continues to line 5.
 
-| gosub&#160;5
+| [[line-5,Read error channel]]gosub&#160;5
 | gosub&#160;1012
 | Read error channel of currently active device/drive.
 
@@ -302,7 +302,7 @@ This routine continues to line 17.
 Note that `e.stats` should be opened first (`gosub 30`), prior to calling this routine, on LFN 2.
 
 | gosub&#160;28
-|
+| gosub&#160;1750
 | Loads a `++` (protocol) file from Plus File drive--if it isn`'t already loaded--and checks the DOS error status.
 
 _Enter:_
@@ -316,7 +316,7 @@ This routine then:
 . checks whether the module requested has already been ``load``ed (``ml$=a$``):
 
 * If so, the DOS error status (`e%`) is set to `0` to indicate no error, and it ``return``s instead of re-``load``ing the file.
-* otherwise, loads the module via `&,7` and ``return``s
+* otherwise, loads the module via <<prg-ampersand-calls.adoc#load-file,`&,7` Load File>> and ``return``s
 
 ////
 standard im does not do this:
@@ -331,11 +331,11 @@ _Exit:_
 | gosub&#160;1060
 | Opens REL file `e.stats` on Etcetera drive on LFN 2.
 
-| gosub&#160;31
-| _n/a_
+| [[line-31,Open e.access]]gosub&#160;31
+| gosub&#160;1061
 | Opens REL file `e.access` on Etcetera drive on LFN 2.
 
-| gosub&#160;32
+| [[line-32,Open m.* mail file]]gosub&#160;32
 | gosub&#160;1062
 | Opens E-mail file for desired user.
 
@@ -345,11 +345,11 @@ _Enter:_
 
 `a$`: should equal `,r` for reading from the file, or `,w` for writing to the file.
 
-| gosub&#160;33
+| [[line-33,Open e.data]]gosub&#160;33
 | gosub&#160;1063
 | Opens REL file `e.data` on the Etcetera drive on LFN 2.
 
-| gosub&#160;34
+| [[line-34,Open e.log <day>]]gosub&#160;34
 | gosub&#160;1064
 | Opens SEQ file `e.log \#` (where `#` is the weekday number in `am$`) on the Etcetera drive.
 
@@ -357,65 +357,77 @@ _Enter:_
 
 `a$`: `a` to append to an existing file, `r` to read, or `w` to write (create) the file.
 
-| gosub&#160;35
+| [[line-35,Open u.config]]gosub&#160;35
 | gosub&#160;1065
 | Opens REL file `u.config` on user files drive.
 
-| gosub&#160;40
+| [[line-40,Display s.new user]]gosub&#160;40
 | _n/a_
-| Loads `sub.editor`, and executes at line 60000.
-This is the entry point for the system editor.
-Set `mm` according to reason for calling:
+| Displays the file `s.new user` (`a$="new user"`, then line 42 <<line-42>>).
 
-[%header]
-[%autowidth]
-[cols="1m,2"]
-!===
-! mm ! Routine
-!  1 ! Main entry routine [clear `tt$()` buffer]
-!  2 ! Alternate entry [don`'t clear `tt$()` buffer, resume editing]
-!===
-
-&#13;
-
-| gosub&#160;41
+| [[line-41,Display s.config]]gosub&#160;41
 | _n/a_
-| Loads `sub.handles`, and executes at line 60000.
-Set `mm` according to reason for calling:
+| Displays the file `s.config` (`a$="config"`, then line 42 <<line-42>>).
 
-[%header]
-[%autowidth]
-[cols="1m,2"]
-!===
-! mm ! Routine
-!  0 ! Load `u.index`, return total number of users in `uh`
-!  1 ! Load `u.index` and check for user in `an$`.
-
-_Exit:_
-
-`i`: User ID, `0` if not found.
-
-! 0
-! Load the file `s.m.protos` into `tt$()`.
-
-_Enter:_
-
-`b%`: `1`=Local mode.
-
-`x`: the total number of protocols in `tt$()`.
-(20 max)
-
-Set `im` according to reason for calling:
-
-! 1
-! Load and display protocol list.
-Asks user to select protocol (unless in Console Local mode, which defaults to Copier), then loads the protocol.
-!===
-
-&#13;
+// FIXME: this was here for lines 40 and 41, but the 3.0 im doesn't load
+// sub.editor or sub.handles at these lines (see above). It may belong with
+// those modules, loaded through line 74:
+//
+// | [[line-40,Load sub.editor]]gosub&#160;40
+// | _n/a_
+// | Loads `sub.editor`, and executes at line 60000.
+// This is the entry point for the system editor.
+// Set `mm` according to reason for calling:
+//
+// [%header]
+// [%autowidth]
+// [cols="1m,2"]
+// !===
+// ! mm ! Routine
+// !  1 ! Main entry routine [clear `tt$()` buffer]
+// !  2 ! Alternate entry [don`'t clear `tt$()` buffer, resume editing]
+// !===
+//
+// &#13;
+//
+// | [[line-41,Open e.access]]gosub&#160;41
+// | _n/a_
+// | Loads `sub.handles`, and executes at line 60000.
+// Set `mm` according to reason for calling:
+//
+// [%header]
+// [%autowidth]
+// [cols="1m,2"]
+// !===
+// ! mm ! Routine
+// !  0 ! Load `u.index`, return total number of users in `uh`
+// !  1 ! Load `u.index` and check for user in `an$`.
+//
+// _Exit:_
+//
+// `i`: User ID, `0` if not found.
+//
+// ! 0
+// ! Load the file `s.m.protos` into `tt$()`.
+//
+// _Enter:_
+//
+// `b%`: `1`=Local mode.
+//
+// `x`: the total number of protocols in `tt$()`.
+// (20 max)
+//
+// Set `im` according to reason for calling:
+//
+// ! 1
+// ! Load and display protocol list.
+// Asks user to select protocol (unless in Console Local mode, which defaults to Copier), then loads the protocol.
+// !===
+//
+// &#13;
 
 // Must be a Larry thing
-| [[line-42,Open SEQ file]]gosub&#160;42
+| [[line-42,Open SEQ s.* file]]gosub&#160;42
 | _n/a_
 | Display a SEQ file with a `s.` prefix
 
@@ -430,7 +442,7 @@ _Exit:_
 `goto 13` <<line-13>>, which clears the screen and displays the file.
 
 | [[line-43,Display record from e.say]]gosub&#160;43
-| gosub&#160;1096
+| gosub&#160;1910
 | Display a random saying from the RELative file `e.say`.
 
 _Exit:_
@@ -445,10 +457,10 @@ If so, it exits via `return`.
 This routine continues to line 51.
 
 | [[line-51,Print a$ to daily log]]gosub&#160;51
-| gosub&#160;1490
+| gosub&#160;1096
 | Writes `a$` to the daily log regardless of instant mode (`i%=1`).
 
-| gosub&#160;60
+| [[line-60,Check for free directory entry]]gosub&#160;60
 | gosub&#160;1085
 | This routine is used to test (particularly on floppy-based systems) if there is a free directory entry on the device/drive.
 It should be called before the creation of any new file.
@@ -460,7 +472,7 @@ It should be called before the creation of any new file.
 * `a=0` if `e%=0` (no error occurred), or
 * `a=1` if `e%` is non-zero (an error occurred).
 
-| gosub&#160;61
+| [[line-61,Check blocks free]]gosub&#160;61
 | gosub&#160;1079
 | Reads blocks free on device/drive `dr`.
 
@@ -470,37 +482,79 @@ _Exit:_
 
 `bf`: Blocks free on the device/drive.
 
-| gosub&#160;70
+| [[line-70,Load i.* file]]gosub&#160;70
 |
 | Load and execute an `i.` file module beginning at line `3000`.
 These are the "`main`" modules.
 
-| gosub&#160;72
+Sets `dr=5`, the Plus File drive.
+The module isn't loaded again if it's already the one in memory (`pr$`); otherwise line 76 <<line-76>> loads it.
+
+_Enter:_
+
+`a$`: the module name, minus the `i.` prefix
+
+| [[line-72,Load i/* file]]gosub&#160;72
 |
 | Load and execute an `i/` "`mini-module`" file beginning at line `4000`.
 These are the equivalent of `+.MM.*` files from v1.2.
 
-| gosub&#160;74
-| _n/a_
-| Load and execute a `sub.\*` module file beginning at line 60000.
-`sub.\*` modules are subroutines used to supplement the `im` file.
+Sets `dr=5`, the Plus File drive.
+The module isn't loaded again if it's already the one in memory (`p1$`); otherwise line 77 <<line-77>> loads it.
 
-[NOTE]
-====
-`sub.modem` has its own subroutine at line 100.
-====
+_Enter:_
+
+`a$`: the module name, minus the `i/` prefix
+
+| [[line-74,Load sub.* file]]gosub&#160;74
+| _n/a_
+| Load and execute a `+sub.*+` module file beginning at line 60000.
+`+sub.*+` modules are subroutines used to supplement the `im` file.
 
 These files replace 2.0`'s `im.*` files.
 
-| gosub&#160;79
+Every module except `sub.modem` goes to line 100 <<line-100>>, which loads it, runs it, and loads the previous `sub.*` module again afterwards.
+
+`sub.modem` stays here: it's loaded (line 78 <<line-78>>) only if it isn't already the one in memory (`p2$`), from the Plus File drive (`dr=5`).
+Its name is pushed on the module stack (`is` is the stack depth, `im$(is)` the name), and it runs with `gosub 60000`.
+When it ``return``s, its name is popped, and the module that was on the stack before it, if any, is loaded again (line 78).
+
+_Enter:_
+
+`a$`: the module name, minus the `sub.` prefix
+
+| [[line-76,Load i.* file]]gosub&#160;76
 |
-| Loads `i.` module from device/drive `dr`, then ``return``s.
+| Prepares to load the `i.*` module in `a$` (minus the `i.` prefix): adds the prefix, sets `pr$` to the module name, clears `p1$` and `p2$`, and deletes lines 3000 on (`new 3000`).
+Continues to line 79 <<line-79>>, which loads it from device/drive `dr`.
 
-Lines 70-75 fall through to lines 76-78 then to this line before returning and executing at the appropriate line.
+| [[line-77,Load i/* file]]gosub&#160;77
+|
+| Prepares to load the `i/*` module in `a$` (minus the `i/` prefix): adds the prefix, sets `p1$` to the module name, clears `p2$`, and deletes lines 4000 on (`new 4000`).
+Continues to line 79 <<line-79>>, which loads it from device/drive `dr`.
 
-| gosub&#160;80
+| [[line-78,Load sub.* file]]gosub&#160;78
+|
+| Prepares to load the `sub.*` module in `a$` (minus the `sub.` prefix): adds the prefix, sets `p2$` to the module name, and deletes lines 60000 on (`new 60000`).
+Falls through to line 79 <<line-79>>, which loads it from device/drive `dr`.
+
+| [[line-79,Load module in a$]]gosub&#160;79
+|
+| Loads the module in `a$` (with its prefix) from device/drive `dr`.
+Sets `cm$` to the module name and shows it in the sysop window (`gosub 9` <<line-9>>), sets the device and drive (`gosub 2` <<line-2>>), ``load``s the module, and ``return``s.
+
+Lines 70-75 go through lines 76-78 to this line, then on to the module's first line (3000, 4000 or 60000).
+
+NOTE: It doesn't read the DOS error status afterwards (line 5 <<line-5>>): that needs the command channel (15) open, which `gosub 2` doesn't do, so it would stop with `?file not open error`.
+Opening it (`gosub 3` <<line-3>>) would make the drive close every file the caller has open on it.
+
+| [[line-80,Run i/* file as a subroutine]]gosub&#160;80
 | _n/a_
-| Similar to #FIXME#, except uses `p1$` as a reference to the currently loaded file, rather than `pr$`.
+| Load and run the `i/` mini-module in `z$` (line 72 <<line-72>>), then load the `i/` module that was in memory (`p1$`) again when it ``return``s, unless the main prompt is the current level (`lc=1`).
+
+_Enter:_
+
+`z$`: the module name, minus the `i/` prefix
 
 // ^| 0 | `tt$()` | Text editor: lines entered
 // ^| 1 |  |
@@ -510,17 +564,17 @@ Lines 70-75 fall through to lines 76-78 then to this line before returning and e
 // ^
 
 | gosub&#160;82
-| _n/a_
+| gosub&#160;1093
 | Clear arrays `1`-`4` [`bb$()`, `dt$()`, `ed$()`, and `nn$()`] in the xref:prg-ampersand-calls.adoc#table-array-numbers[array table].
 
 This routine falls through to line 83.
 
 | gosub&#160;83
-| _n/a_
+| gosub&#160;1094
 | Clear array `0` [`tt$()`] in the xref:prg-ampersand-calls.adoc#table-array-numbers[array table].
 
 | [[line-93,Display "Are You Sure? "]]gosub&#160;93
-| gosub 1902
+| gosub&#160;1901
 | Display ``Are You Sure?: ``, and fall through to line 94.
 
 | [[line-94,Wait for Yes/No hotkey, default No]]gosub&#160;94
@@ -537,21 +591,21 @@ _Exit:_
 ! Variable ! Purpose
 
 ! a=0
-! If kbd:[Y] is typed.
+! If kbd:[Y] is not typed.
 
 ! a=1
-! If kbd:[Y] is not typed.
+! If kbd:[Y] is typed.
 
 ! a$/an$
 ! the key typed.
 !===
 
 | [[line-95,Display "Are You Sure? "]]gosub&#160;95
-| gosub 1902
+| _n/a_
 | Display ``Are You Sure?: ``, and fall through to line 96.
 
 | [[line-96,Wait for Yes/No hotkey, default Yes]]gosub&#160;96
-| gosub&#160;1902
+| gosub&#160;1907
 | Display `[Yes]`, then wait for Yes/No hotkey.
 The answer defaults to `Yes` if kbd:[N] is not typed.
 
@@ -564,10 +618,10 @@ _Exit:_
 ! Variable ! Purpose
 
 ! a=0
-! If kbd:[Y] is not typed.
+! If kbd:[N] is typed.
 
 ! a=1
-! If kbd:[Y] is typed.
+! If kbd:[N] is not typed.
 
 ! a$/an$
 ! the key typed.
@@ -578,16 +632,13 @@ _Exit:_
 | Load `sub.*` module in `a$` (minus the `sub.` prefix) from the plus file drive (`dr`=5), then ``return``s from routine.
 This routine also stores the filename in `cm$`, and does `gosub 9` <<line-9>>.
 
-The drive number and `i.` filename prefixes are automatically added by the subroutine.
+The drive number and `sub.` filename prefixes are automatically added by the subroutine.
 
-The subroutine filename is added to a "`module stack`" so that if a ``sub.\*`` file loads another ``sub.\*`` file, the previous ``sub.\*`` file is reloaded on exit.
+The subroutine filename is added to a "`module stack`" so that if a `+sub.*+` file loads another `+sub.*+` file, the previous `+sub.*+` file is reloaded on exit.
 
 `is` is the stack depth, and `im$(is)` is the module name.
 
-Otherwise, this routine exits to line 5 to check the DOS error status.
-
-The subroutine filename is added to a "`module stack`" so that if a ``sub.\*`` file loads another ``sub.*`` file, the previous ``sub.*`` file is reloaded on exit.
-``is`` is the stack depth, and ``im$()`` is the module name.
+Like line 79 <<line-79>>, it doesn't read the DOS error status afterwards.
 
 | gosub&#160;110
 | _n/a_
@@ -689,8 +740,11 @@ NOTE: If an ECS command is detected, the routine at line 304 is called.  If noth
 | Main prompt entry routine.
 `i.main` is loaded at line 3000, and executed.
 
+If `pf` isn't `0`, `i.GF` is loaded instead (line 300), and the user is back in the General Files library they ran a module from: `pf` is the library's depth (1 for `GF.Main`), and `pf$(pf)` its name.
+Otherwise line 301 loads `i.main`.
+
 | 302
-|
+| goto&#160;1700
 | Loads `i.lo` file and executes with `mm` set to `0` (init).
 Action is dependent on the value of `f1`:
 
@@ -709,7 +763,7 @@ Action is dependent on the value of `f1`:
 
 | gosub&#160;304
 |
-| Reverts memory marker back to 1 (`&,28,1`), calls line 306 which then issues an `&,27` (save) and exits.
+| Reverts memory marker back to 1 (<<prg-ampersand-calls.adoc#restore-variable-pointers,`&,28,1` Restore Variable Pointers>>), calls line 306 which then issues an <<prg-ampersand-calls.adoc#save-variable-pointers,`&,27` Save Variable Pointers>> (save) and exits.
 
 | gosub&#160;306
 |
@@ -719,7 +773,7 @@ Action is dependent on the value of `f1`:
 "`Emulating`" 1.2 is not the only use--this routine is helpful to save space and quickly ``dim``ension common variables to be used in a program.
 
 | [[line-310,Check for command history]]gosub&#160;310
-| _n/a_
+| gosub&#160;1260
 | Check for `^?`, the command history.
 If so, `goto 315` <<line-315>>.
 
@@ -731,7 +785,7 @@ This executes the specified command history`'s entry, by putting it in `an$` and
 | gosub&#160;312
 | _n/a_
 | Split off the first of several stacked commands.
-`&,15,6,140` splits `an$` at the first `^` (the <<xref:prg-ampersand-calls.adoc#encoded-function-keys,encoded>> kbd:[f8], `chr$(140)`): the rest goes into `uu$`, the command stack, and the first command into `an$`.
+<<prg-ampersand-calls.adoc#_156_scan_string,`&,15,6,140` Scan String>> splits `an$` at the first `^` (the <<prg-ampersand-calls.adoc#encoded-function-keys,encoded>> kbd:[f8], `chr$(140)`): the rest goes into `uu$`, the command stack, and the first command into `an$`.
 Line 313 then adds `an$` to the command history, `hs$()`, and ``return``s.
 
 | [[line-314,Echo command]]gosub&#160;314
@@ -755,7 +809,7 @@ Line 324 also gets three settings from the user flags: the lines allowed in the 
 This is done when a user previously on Image 1._x_ is upgraded to Image 2.0 or 3.0, since newer versions have more user flags per account.
 
 | gosub&#160;330
-| gosub&#160;1096
+| gosub&#160;1930
 | Outputs a random macro from file `e.macros`.
 
 | gosub&#160;442
@@ -834,7 +888,7 @@ x$="Send":if x>1then x$="Receiv":if x>2then x$="Copy":if x>3then x$="Scann"
 If an `on-goto` or `on-gosub` statement needs to exit a subroutine on the same line as the rest of some code, you can write:
 
 .im,
-[source, basic]
+[source,imagebasic]
 // nt=net transfer
 9 on nt goto 999:&,69,4,21,left$(" "+cm$+"{space:21}",22),$8c:return
 
@@ -846,7 +900,7 @@ This acts like an `if-then-else` statement found in other BASICs, like that of t
 ****
 Since line 10 is used for positioning the RELative file pointer, you can`'t in this case code:
 
-[source, basic]
+[source,imagebasic]
 9 if nt=0 then:&,69,4,21,left$(" "+cm$+"{space:21}",22),$8c
 10 return
 ****

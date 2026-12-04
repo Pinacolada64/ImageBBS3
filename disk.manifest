@@ -5,9 +5,9 @@
 # numbers (shown as [50] etc. by petcat): a broken module can crash the BBS.
 
 # --- machine language (make asm) ---
-asm/ml.prg	ml 3.0
-asm/boot.prg	boot 3.0
-asm/image.prg	image 3.0
+asm/ml.prg	ml 3.1
+asm/boot.prg	boot 3.1
+asm/image.prg	image 3.1
 asm/rs232.prg	ml.rs232
 asm/post.prg	++ post
 asm/path.prg	++ path
@@ -24,17 +24,39 @@ asm/visual.prg	++ visual
 # --- BASIC modules (make basic) ---
 basic/i.main.prg	i.main
 basic/i.IM.prg	i.IM
+basic/i.UU.prg	i.UU
 basic/i_IM.misc.prg	i/IM.misc
 basic/i.SB.prg	i.SB
 basic/i_su.config.prg	i/su.config
 basic/sub.display.prg	sub.display
+basic/sub.local.prg	sub.local
+basic/sub.param1.prg	sub.param1
+basic/i.rename mail.prg	i.rename mail
 basic/i_MM.load.prg	i/MM.load
+basic/i_MM.sb-post.prg	i/MM.sb-post
+basic/i.EM.prg	i.EM
+basic/i_EM.extra.prg	i/EM.extra
+basic/i.FM.prg	i.FM
+basic/i_lo-fmail.prg	i/lo-fmail
+basic/i.ED.prg	i.ED
+basic/i.VF.prg	i.VF
+basic/i_NM.mail.prg	i/NM.mail
+basic/i_NM.update.prg	i/NM.update
+basic/i_NM.sort.prg	i/NM.sort
 basic/sub.clocks.prg	sub.clocks
+basic/sub.turbo.prg	sub.turbo
+basic/im.emul13.prg	im.emul13
+basic/i_ED-pina-mod.prg	i.ED 3.1
 
 # --- test programs (make tests); run from the BBS as modules ---
 tests/i.test calls.prg	i.test calls
 tests/i.test structs.prg	i.test structs
-tests/i.test-convert.prg	i.test-convert
+tests/i.test convert.prg	i.test convert
 tests/i.test date.prg	i.test date
 tests/i.test clocks.prg	i.test clocks
 tests/i.test visual.prg	i.test visual
+tests/i.test tagscan.prg	i.test tagscan
+tests/i.test copier.prg	i.test copier
+tests/i.test frame.prg	i.test frame
+tests/i.test string.prg	i.test string
+tests/i.tests.prg	i.tests

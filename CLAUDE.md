@@ -31,3 +31,62 @@ but those bytes no longer match the original, so a converted file is no longer
 "byte-for-byte identical" to the release. Say so when reporting a rebuild.
 
 Use `{pound}`, not `£`, in BASIC code.
+
+### Replacing a file: scratch it first, not `@0:`
+
+Don't write `@0:` ("save with replace") in a filename, in modules, `im`,
+test programs (Image-128's `tests/standin/` too) or the docs. Scratch the
+old file with a command first (`print#15,"s"+dr$+"name"`, or
+`open 15,8,15,"s0:name":close 15` in a test), then open or save it
+without `@`.
+
+### Symbols in `&"..."` output strings: use the quoter tokens
+
+For readability, write these symbols in strings printed with `&` as the
+tokens defined in `core/quoters.lbl`, and include that file after
+`{alpha:alt}` (`{include:quoters.lbl}`, or `{include:../quoters.lbl}` from
+`core/tests/`):
+
+| Symbol | Token |
+|---|---|
+| `,` | `{comma}` |
+| `:` | `{colon}` |
+| `"` | `{quotation}` |
+| `*` | `{asterisk}` |
+| `?` | `{question}` |
+| `=` | `{equal}` |
+| `^` | `{up_arrow}` |
+
+Each token builds as an encoded f-key byte (`$85`-`$8C`), which `&` output
+turns back into the symbol. That also goes for text assigned to a variable
+that is only ever printed with `&` (e.g. `a$=a$+"{comma} hidden"`). Leave the
+plain symbol in strings that are compared, used as filenames, sent to the disk,
+or printed some other way, because the bytes differ.
+
+Input is the exception to that: Image's input (`&,1`, MCI `{pound}i`) stores a
+typed `,` `:` `"` `*` `?` `=` `^` as its encoded byte, so compare what was
+typed with the token: `if an$="{question}"`, not `if an$="?"`, which never
+matches.
+
+### Variables in `&"..."` output strings: use MCI
+
+To print a single-letter variable in an `&` string, use MCI instead of
+`str$()`: `{pound}%u` for `u%`, `{pound}!x` for `x`, `{pound}$z` for `z$`
+(e.g. `&"User {pound}%u's list"`, not `&"User"+str$(u%)+"'s list"`). MCI
+reads just one letter after the command, so this only works for one-letter
+names, and it prints no leading space as `str$()` does.
+
+## Documentation (`docs/`)
+
+### Link every `&,xx` mention to its section, with the call's name
+
+In the manuals, write a mention of an `&` call as a cross-reference to the
+section that documents it, with the call's name, as most mentions already
+are: `<<position-cursor,`&,70` Position Terminal Cursor>>`. The target is
+the anchor on the call's heading in `prg-ampersand-calls.adoc`
+(`=== `&,70` Position Terminal Cursor [[position-cursor]]`), or Asciidoctor's
+automatic ID for a heading without one (`_15_4` for `&,15,4`); add an anchor
+if neither fits. From another file, name the file:
+`<<prg-structures.adoc#scan-for-string,`&,60,11` Scan for String>>`.
+Leave `&,xx` bare in code (listings and code spans of BASIC), in the call's
+own heading, and when the same call comes up again in the same paragraph.

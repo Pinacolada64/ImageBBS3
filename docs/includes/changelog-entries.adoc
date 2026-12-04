@@ -1,0 +1,134 @@
+// Documentation changes, newest first. Included by the Programmer's
+// Reference Guide (prg-appendix-changelog.adoc) and by CHANGELOG.adoc.
+// Add new entries at the top, under a === YYYY-MM-DD heading.
+
+=== 2026-10-14
+
+* `im` routines: line 300 goes back to `GF` when `pf` is set (a module run from a General Files library).
+* `im` routines: lines 79 and 100 don't read the DOS status after loading a module; line 100 adds the `sub.` prefix, not `i.`.
+
+=== 2026-10-13
+
+* Function keys: `f1$`-`f8$` hold up to 75 characters (and don't need to end in a null byte); `fkeybuf` (`$02A7`) is in the memory map. kbd:[Ctrl]/kbd:[C=] + function key could lock up the BBS; the ML now reads them from the right place.
+* `im` routines: line 74 sends every `sub.*` module except `sub.modem` to line 100 (it said the reverse).
+* Version 3.1: the boot files are now `boot 3.1`, `image 3.1` and `ml 3.1`.
+* `&,5` Get Version: the ML returns version 3.1 in `lp` and revision 0 in `a%` (it returned 2.0, and never set `a%`); `a$` is the 8-character git commit the ML was built from.
+* `&,25` Sound: _repeat_ `0` plays the sound once (it doesn't stop it); `&,25,255` stops a repeating sound; a repeating sound ignores other `&,25` calls; sound `0` follows the lightbar's Local Beeps Disable. `i.test calls` has a demo.
+* `im` routines: lines 40 and 41 display `s.new user` and `s.config`; how lines 70-79 load modules (only if not already in memory, the `sub.*` module stack); new rows for lines 77, 78 and 80; anchors for the lines from 30 to 80.
+* Variables: the Image 1.2 Arrays table had one column (its `cols` setting wasn't quoted); it has Variable and Purpose again.
+* A table that fits on one page is no longer split across two in the PDF (14 were, some leaving just a heading and a row at the bottom of a page); longer tables still start where they are.
+* `&,1` Input Line: the editor flags for bits 0, 3 and 7 were backwards (they allow graphics and the MCI character, and make Delete on column one exit); the password flags are confirmed, with examples; `i.test calls` tests password input and any editor flags.
+* `&,1` now clears its password flags when input ends (`source/swap1.s`); after `&,1,x,1`, all output was masked until the next `&,1`.
+* Word-wrap: `&` with `lp=1` ends the line itself and resets `lp`.
+* The password mask character is at 4850 (`$12f2`), not 17138; `&,6` sets an input length of 15, not 14.
+
+=== 2026-10-12
+
+* New appendix: Test Programs: what each `i.test` program tries, and how to run them from the `i.tests` menu.
+* New appendix: this changelog.
+* `++ copier`: new section.
+The four calls (copy all, count bytes, copy some, protocol number), and the new `&,16,3`, which compares two files.
+How count and copy some pack a file behind its length and unpack it.
+The protocol screen's counters.
+Closing a drive's command channel closes every file it has open.
+* `++ menu2` (cursor menus): its parameters worked out, and what it doesn't check (empty hotkeys, short `types$`, long titles).
+The menu item record, adding items one at a time or from a struct array, drawing a menu and choosing from it.
+* `&,9`: number variables are now shown as digits (they showed garbage).
+Variable 31 is `b%`, not `b$`.
+* Memory map: `$1764` is used by `i.tests`.
+* `i.test-convert` is now `i.test convert`.
+* BASIC listings are syntax-highlighted again (the setting was outside the document header), with a new lexer for Image BBS BASIC that knows `&` calls, `$hex` numbers and C64List's tokens.
+* In code listings, control codes inside strings (`{f6}`, `{white}`, `{clear}`...) are shown in reverse field, as in quote mode.
+* Code examples use C64List's `{f6}`, `{f3}` and `{pound}`, not `kbd:[...]` (which only works in running text); the `&` date example shows kbd:[Ctrl+D].
+* Apostrophes in code (`O\'MALLEY\'S BAR`, `?redim\'d array`) showed as boxes: they were turned into typographic quotes the code font doesn't have.
+* Mentions of `&` calls link to the call's section and give its name (53 more), and `&,1`, `&,9` and `&,22` have their own anchors.
+* The Jump Tables appendix has a heading at last, and the Protocols section (the ML modules: `{plus}{plus} copier`, `{plus}{plus} index`, `{plus}{plus} punter`, `{plus}{plus} reader`, `{plus}{plus} menu2`) has moved into it, as "`Jump Tables and Protocols`".
+* Lightbar Reference, Memory Map and File Formats are now appendices (A, B and D), with Jump Tables and Protocols (C).
+* Formatting fixes: stray backticks where code touched italics or an apostrophe, and in the `an$` copy example of `&,64`.
+* How to Use This Guide: what the curly-brace tokens in listings mean, and what to type for them.
+* `im` routines table: narrower line-number columns, so the Purpose column is wider.
+* Table headings, and short values like `$42f2`, no longer wrap in the PDF (28 tables had a heading that did, some mid-word, like "`Function`").
+
+=== 2026-10-09
+
+* `&,24` (`xchrout1`), and what `mci` (`$07ef`, 2031) does.
+* `&,61` and `&,70`, and how they differ.
+* `&,58`: the CIA alarm isn't used; the lightbar alarms are separate.
+* `&,60,12`: Game Scan.
+* PDF: back to the serif theme.
+* Sysop guide: the new clock-set methods (and a DS12C887 clock in VICE), the status line and its indicators, and a start on the IM configuration chapter, with `sub.modem`.
+
+=== 2026-10-08
+
+* Input encoding: typed `,` `:` `"` `*` `?` `=` and `^` arrive encoded (`&,1`, `&,23`).
+* Structures (`&,60`): Scan Struct (`&,60,6`), Sort Array (`&,60,7`), Scan Numbers (`&,60,8`), Scan Sum (`&,60,9`) and its carry bug, and Scan for String (`&,60,11`) and its memory hazards.
+Tables for Put/Get String, Load Struct and Put Date; Put Date's byte layout corrected.
+* `&,64`: the string conversions; `&,65` is the long-date routine.
+* `&` calls: Enter/Exit headings, new examples, tidier tables.
+`im` routines: tidier tables, duplicate rows merged.
+* The guide shows its date, and has an index.
+* "`E-mail`" is spelled the same way throughout.
+
+=== 2026-10-07
+
+* `&,15,5` (`newdate`): an 11-digit date to a sortable `yymmddhhmm`.
+* `&,26` (`ecschk`): finding a record by flags and name.
+* `&,53` (Logoff): `curdsp` is an idle timer flag, not a screen mask.
+* `&,58`, and `&,62` (Set Time); ``d1$``'s hour range corrected.
+
+=== 2024-07-08
+
+* Simpler wording about ``return``ing from a subroutine.
+
+=== 2024-06-29
+
+* New appendix: Jump Tables.
+* Formatting converted from Markdown to AsciiDoc; typographer's quotes; spelling and grammar.
+
+=== 2024-06-15
+
+* Added `bf()` to the arrays not to use; `co$(co%)` (computer names) and how many there are; `ti$`.
+
+=== 2024-06-06
+
+* "`element, byte`" is now "`field, record`".
+* `&,16,255`: asking a protocol for its number.
+* A better explanation of the `im` routines; better table titles; missing module line numbers.
+
+=== 2024-06-05
+
+* Use asciidoctor-lists extension to add listing of tables and code snippets
+* Clarify wording about garbage collection
+* Update `++ index` entry/exit information
+* Add `++ post` protocol query function, `&,16,255`
+
+=== 2022-10-21
+
+* Revamp/finish Sysop Guide lightbar appendix
+
+=== 2022-09-30
+
+* Starting to add `im` routine calls
+* Continuing on with `im` variable usage info
+* Added static vs. dynamic string info, garbage collection explanation
+* Added more module and `e.errlog` filename hints: `pr$`, `p1$`, `p2$`
+* `&,60` (structs): hopefully fix `struct%(record, field)` ordering mistakes
+* PDF generation works, albeit with some table header wrapping issues
+* Lots of little fixes, too numerous to mention--have a look
+
+=== 2022-08-20
+
+* `&,15`: outputting date with `Ctrl-d` outputs time zone also -- Jay Campey
+* add information on suggested `e.errlog` module name hints
+
+=== 2022-05-06
+
+* syntax highlighting of BASIC source code
+* `&,1` (input): improve documentation
+* `&,2,2,25` (disk input, _x_ characters): clarify syntax
+* `&,6` (password): clarify
+* `&,7` (load module): add `&,7,x` segment information
+* `&,9,1` (display `a$` in programmable window): fix documentation
+* `&,11` (dumparray): add array names
+* `&,54` (text editor): add call information
+* starting variable listing

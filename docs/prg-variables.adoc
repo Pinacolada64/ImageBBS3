@@ -232,7 +232,7 @@ template:
 |
 | Temporary blocks free count.
 
-| bu
+| `bu`
 |
 |
 |
@@ -315,7 +315,7 @@ template:
 | `lp`
 | BBS
 | icon:check[role=green]
-| Read: `&,5` (get ML version data)
+| Read: <<prg-ampersand-calls.adoc#amp-5-get-version,`&,5` Get Version>> (get ML version data)
 `lp` returns the ML major/minor version number, _e.g._, `1.3`.
 
 Use: Disable or enable word-wrap for `&` text output.
@@ -366,7 +366,7 @@ Use: Disable or enable word-wrap for `&` text output.
 // rq
 // rs
 // sg
-// sh - ascii value of last key hit?
+// sh - ascii value of last key hit: 47 = "/"
 // sr - copy of st?
 // st - Commodore DOS status
 // t1
@@ -432,7 +432,7 @@ General-purpose work variable.
 | `ag$`
 | BBS
 | icon:times-circle[role=red]
-| Access group information, including 4 control characters and access group name.
+| Access group information, which consists of 4 control characters and the access group name.
 
 (Also MCI variable `&#163;vm`.)
 
@@ -444,9 +444,10 @@ General-purpose work variable.
 (Also MCI variable `&#163;vj`.)
 
 | `am$`
+| BBS
 |
-|
-|
+| Date and time of the last AutoMaint run, as an 11-digit date (`e.data` record 35).
+At boot, `im` also uses it as the date the daily log (`e.log`) last started (`lt$`).
 
 | `an$`
 | BBS
@@ -578,8 +579,9 @@ Equivalent to `co$(co%)`.
 | `f1$`--`f8$`
 | BBS
 |
-| Programmable function key definitions.
-Strings must end in null byte (`nl$`).
+| Programmable function key definitions: the text kbd:[Ctrl+f1] (`f1$`), kbd:[C=+f1] (`f2$`), kbd:[Ctrl+f3] (`f3$`) and so on type at the console, up to 75 characters (longer is cut).
+`im` reads them from `e.fkeys` at boot, and ``IM``'s Function Key Editor (`i/IM.macros`) sets them; both turn a `←` (the back-arrow key, `_` in ASCII) at the end into a carriage return.
+The ML (`fkey`, `source/irqhn.s`) copies the text to `fkeybuf` (`$02A7`), and keyboard input takes it from there.
 
 | `ff$`
 | User
@@ -659,7 +661,7 @@ Used to determine whether a message is new or not.
 | `mp$`
 | BBS
 | icon:times-circle[role=red]
-| More prompt text: ``...More (Y/n)?`` (hard-coded in `im`, line #FIXME#)
+| More prompt text: ``...More? (Y/n)`` (hard-coded in `im`, line `3158`)
 
 | `mt$`
 | BBS
@@ -786,8 +788,7 @@ Used to determine whether a message is new or not.
 | User
 | icon:times-circle[role=red]
 | User flags: a string of 20 characters containing 19 separate access flags (flag 18 is two characters).
-
-// TODO: See xref:_im_subroutines#_user_flags
+See <<prg-im-routines.adoc#user-flags,User Flags>>.
 
 | `uu$`
 | BBS
@@ -797,7 +798,7 @@ Used to determine whether a message is new or not.
 | `w$`
 | BBS
 | icon:check[role=green]
-| During `&,1,32` (input string in edit mode), it displays `p$: w$`, a new line, ``p$: ``, then waits for input.
+| During <<prg-ampersand-calls.adoc#amp-1-input-line,`&,1,32` Input Line>> (input string in edit mode), it displays `p$: w$`, a new line, ``p$: ``, then waits for input.
 If kbd:[Return] is hit without typing a response, you can assign `w$` to `an$` (the standard "`answer string`") via `an$=w$`.
 
 | `x$`
@@ -922,7 +923,7 @@ set up Image 1.2 arrays:
 return
 ////
 
-[cols=1m,2]
+[cols="1m,2"]
 [%header]
 |===
 | Variable | Purpose

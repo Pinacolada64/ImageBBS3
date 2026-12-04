@@ -1,4 +1,6 @@
-.var version_number = "3.0"
+// 10/13/2026: 3.1 (was 3.0). Also the file names: boot loads "image 3.1",
+// which loads "ml 3.1" (see disk.manifest)
+.var version_number = "3.1"
 
 // BBS serial number, shown under the copyright message at logon as
 // "s# g0895": the prefix letter (lowercase PETSCII, as the banner is;
@@ -150,7 +152,7 @@
 .label adisp=$0400+880
 .label acolr=$d800+880
 
-.label fkeybuf = 679 //32
+.label fkeybuf = 679 //32; with emptym0, up to 756 (fkey: up to 75 characters)
 .label emptym0 = 711 //57
 
 .label cassbuff = 828

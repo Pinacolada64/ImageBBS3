@@ -28,16 +28,16 @@ Many new features have been added and improvements have been made in existing fe
 
 ** Access group data changes no longer require a reboot
 
-// until we fix this, comment it out
-// ** Programmable function keys: kbd:[Ctrl+f1] - kbd:[Ctrl+f8] will output their definitions, both in the BBS and the waiting for call Image Terminal
+** Programmable function keys: kbd:[Ctrl] or kbd:[C=] with a function key types its definition (eight keys: kbd:[Ctrl+f1], kbd:[C=+f1], kbd:[Ctrl+f3] ... kbd:[C=+f7]); see <<function-keys>>
 
 * Configurable time zones for both the BBS and the caller show the caller`'s local time if the BBS is in a different time zone
 
 * "`Graphic`" menus with hotkey item selection
+* Access-aware command menus: each line of a kbd:[?] menu can be shown only to the access groups that may use it (see <<im-menus>>)
 * "`General Files`" (`GF`) section replaces Image 1.2`'s separate `MF`, `PF`, `RF` and `TF` subsystems
 ** A single directory can include multiple file types or sub-boards
 ** Subdirectory level is now remembered and returned to after executing a module
-* More file transfer protocols #TODO#: Ymodem? list them
+* File transfer protocols (`s.m.protos`): Punter, Relaxed Punter, Image 1.3 Punter, Xmodem/CRC and Relaxed Xmodem/CRC; Copier at the console
 
 ===== Lightbar
 
@@ -85,7 +85,7 @@ Many new features have been added and improvements have been made in existing fe
 
 ** Sounds
 *** New "`gong`" sound (`&,25,3`)
-*** _repeat_ parameter: `0`=stop repeating, `1-254`=repeat count, `255`=infinite repeat
+*** _repeat_ parameter: `0` plays the sound once, `1`-`254` play it that many more times, `255` repeats it until `&,25,255` stops it
 * Image 1._x_ emulation layer so their `+.` files can be run (if renumbered to 3000-)
 
 * BASIC keyword extensions

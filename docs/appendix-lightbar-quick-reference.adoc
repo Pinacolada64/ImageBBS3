@@ -250,7 +250,8 @@ Normally this is only used for debugging.
 
 | *Time: Reset Clock*
 
-Poll CMD RTC every few hours to correct BBS clock drift, if running in emulation.
+Re-read the clock source every few hours, to correct the BBS clock's drift: whichever clock ``IM``'s Set Time is set to use (a CMD device, DS12C887, Ultimate, ...; see <<im-set-clock-automatically>>).
+It does nothing if the clock source is Manual Entry or the last AutoMaint date.
 
 This is handled by an alarm. If you don't want this behavior, disable `At1` (Alarm Trigger 1).
 
@@ -264,7 +265,7 @@ Bells [`chr$(7`), kbd:[Ctrl+G], or the MCI command `&#163;b__x__`] sent to the u
     
 | *Local Beeps Disable*
 
-This prevents beep sound effects from being played when a `&,25[,0]` command is encountered.
+This prevents the beep sound effect (`&,25,0`, sound 0) from being played.
 
 // row 7
 
@@ -498,7 +499,11 @@ Display the last ten callers on the idle screen in different colors.
 
 | `54&#160;Alt&#160;55`
 
-| _Undefined_
+| *Alternate Idle Screen*
+
+The idle screen's stats box shows *New Messages* (`st(15)+st(16)`) instead of *Calls/Log*.
+`i/lo.idle` checks it each time it draws the stats box (line 4400).
+(In the 2023-12-31 release, `i.lo` loaded a second module, `i/lo.idle2`, when this was checked.)
 
 // row 5
 
@@ -815,7 +820,7 @@ Page 7 is undefined and is available for your own use.
 Page 8 consists of 16 Alarm Triggers.
 Alarms can modify lightbar checkmarks, and more.
 
-#TODO:# For more information, see the section _IM: Lightbar Alarms_.
+For more information, see <<alarm-triggers>>.
 
 [%header]
 // col 1: 45% width, col 2: 10% width, col 3: 45% width = 100% width

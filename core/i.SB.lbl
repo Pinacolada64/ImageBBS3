@@ -185,7 +185,7 @@
 	bn=0:r=abs(int(val(an$)))
 {number:3194}
 {:3194}
-	a=r:if r=.andbz>.then an$="":gosub {:3324}:p$="{f6}Which Sub?":gosub 6:gosub {:3012}
+	a=r:if r=.andbz>.then an$="":gosub {:3324}:p$="{f6}Which Sub?"+"":gosub 6:gosub {:3012}
 	on-(a=.)goto {:3266}:r=a:bn=.:goto {:3206}
 {:3198}
 	f=(a$="<"ora$=";")*2+1:r=bn+f
@@ -226,7 +226,11 @@
 	if a$=">"ora$="<"ora$="{f4}"ora$=";"then {:3198}
 ' 3248: FIXME: no line 3384. SG already handled by 3242, so remove this duplicate
 '	if z$="SG"then gosub{:3384}:onlm+1goto {:3194},{:3228},{:3270},{:3276}
-	onlm+1goto {:3194},{:3228},{:3270},{:3276}
+' 10/29/2026: its on lm+1 goto went too: left on a line of its own it ran for
+' every command, and with lm 0 went back to the prompt (3194), so P (post),
+' M, Q, RA and SA, on the next line, were never reached. In the release it
+' was part of the if, for SG only
+'	onlm+1goto {:3194},{:3228},{:3270},{:3276}
 	on-(z$="RA"orz$="SA")-(a$="P")*2-(a$="M")*3-(a$="Q")*4goto {:3290},{:3362},{:3370},{:3276}
 	x=2:on-(a$="V")-(a$="Z")*2-(a$="O")*3goto {:3342},3410,564
 {number:3253}
@@ -375,6 +379,8 @@
 	&"{f6}{yellow}[P]ost  [N]ext  [Q]uit: {pound}g1{pound}v7{f6}":on-(an$="P")-(an$="Q")*2goto {:3460},{:3462}:return
 {:3460}
 	tz=bn:bn=g:gosub {:3364}:bn=tz:goto {:3458}
+' 10/13/2026: label 3462 put back: 3458's Q)uit goes here
+{:3462}
 	sh=47:u$="":return
 	&,16,255:if pr=a%then return
 {:3466}
