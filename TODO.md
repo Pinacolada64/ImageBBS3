@@ -376,8 +376,11 @@ only items not already here are listed from it. Locations are
   (`v2/core/plus_lo.lbl:12`, `:196`).
 - [ ] Clocks: a uIEC's CMD-compatible clock (`v2/core/plusslashIM_time.lbl:110`).
   If it answers `t-ra`, `sub.clocks`' CMD method may already work.
-- [ ] `i.t`: graphics mode/translation flags for each phone book entry
-  (`core/i_t.lbl:14`).
+- [x] `i.t`: graphics mode and BPS rate for each phone book entry, set
+  when it's dialed (11/15/2026, `core/i.t.lbl` 3660-3682; the release's
+  `i.t`, imported: `core/i_t.lbl` is the older +.t, for 1.3/2.0's `im`).
+  Image-128's `modules/i.t.lbl` has the same change. Not yet tried on a
+  running system.
 - [ ] SwiftLink/Turbo232 auto-detect (`v2/asm/rs232/rs232.asm:10`).
 - [ ] `sdp`: a device/drive prompt (`asm/sdp900705.lbl:9`).
 - [ ] Buy a call with credits (`v2/core/plusslashlo_on.lbl:39`).
