@@ -106,13 +106,11 @@ TIP: **Tip**
 This can be advanced information, or letting you know something helpful which isn't immediately obvious from the documentation--perhaps it's semi-hidden in a BBS module, or not presented as an option on screen.
 
 .Example
-_New in 3.1:_ in the Image Term phone book, the screen shows kbd:[Return] to dial the highlighted entry, but not every key that moves the highlight:
+When in the Image Term phonebook, some options such as kbd:[D]ial or kbd:[E]dit allow typing either:
 
-* kbd:[CRSR left] or kbd:[CRSR right] jumps to the entry beside it, in the other column
+* kbd:[D]ial kbd:[Return], then answer the `Dial Which` prompt with kbd:[4] kbd:[Return]
 
-* kbd:[CRSR down] from the bottom of the left column goes to the top of the right column, and from the last entry back to the first
-
-* kbd:[CLR] goes to the first entry
+* kbd:[D4] kbd:[Return] to dial entry #4 directly
 ====
 
 ====
