@@ -1,10 +1,10 @@
 .var version_number = "3.0"
 
 // BBS serial number, shown under the copyright message at logon as
-// "S# G0895": the prefix letter (PETSCII; A = alpha, B = beta,
-// G = general release), then 0-9999 as four digits.
+// "s# g0895": the prefix letter (lowercase PETSCII, as the banner is;
+// a = alpha, b = beta, g = general release), then 0-9999 as four digits.
 // boot.prg stores them at bsnpre/bsnval.
-.const serial_prefix = $c7 // "G"
+.const serial_prefix = $47 // "g"
 .const serial_number = 895
 
 // image ml equates

@@ -184,10 +184,13 @@ serial:
 		jmp prtvar0
 
 copymsg:
+// lowercase: in petscii_mixed, $41-$5a, which read as letters in either
+// character set; capitals ($c1-$da) show as graphics to a caller in
+// uppercase/graphics mode, and it isn't known yet which mode the caller is in
 		.byte function_key_6, british_pound, 95
-		.text "07IMAGE BBS 64 V" + version_number + " (C) 2026"
+		.text "07image bbs 64 v" + version_number + " (c) 2026"
 		.byte function_key_6, british_pound, 95
-		.text "07S# "
+		.text "07s# "
 copymsg_end:
 
 mult3:
