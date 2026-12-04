@@ -49,7 +49,12 @@ file:
 		.text "image " + version_number
 fileend:
 
-		.fill $0300 - *, 0 
+		.fill bsnpre - *, 0
+
+// the BBS serial number
+
+		.byte serial_prefix
+		.word serial_number
 
 // the boot vector
 
