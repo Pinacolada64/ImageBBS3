@@ -106,7 +106,7 @@ TIP: **Tip**
 This can be advanced information, or letting you know something helpful which isn't immediately obvious from the documentation--perhaps it's semi-hidden in a BBS module, or not presented as an option on screen.
 
 .Example
-In the Image Term phone book, the screen shows kbd:[Return] to dial the highlighted entry, but not every key that moves the highlight:
+_New in 3.1:_ in the Image Term phone book, the screen shows kbd:[Return] to dial the highlighted entry, but not every key that moves the highlight:
 
 * kbd:[CRSR left] or kbd:[CRSR right] jumps to the entry beside it, in the other column
 
